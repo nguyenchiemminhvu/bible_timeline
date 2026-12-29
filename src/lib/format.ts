@@ -1,0 +1,133 @@
+import type { BookMeta, RefPart, TimelineEvent } from './types';
+
+/** Remove Vietnamese diacritics and lowercase (đ → d). */
+export function fold(input: string): string {
+  return input
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐÐ]/g, 'd')
+    .toLowerCase();
+}
+
+/**
+ * Fold text while keeping a map from every folded character back to its
+ * original index, so matches can be highlighted in the original text.
+ */
+export function foldWithMap(input: string): { folded: string; map: number[] } {
+  let folded = '';
+  const map: number[] = [];
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === 'đ' || ch === 'Đ' || ch === 'Ð') {
+      folded += 'd';
+      map.push(i);
+      continue;
+    }
+    const decomposed = ch.normalize('NFD');
+    for (const part of decomposed) {
+      if (/[\u0300-\u036f]/.test(part)) continue;
+      const lower = part.toLowerCase();
+      for (let k = 0; k < lower.length; k++) {
+        folded += lower[k];
+        map.push(i);
+      }
+    }
+  }
+  return { folded, map };
+}
+
+/** Split folded text into highlighted / plain ranges for a list of folded tokens. */
+export function highlightRanges(
+  text: string,
+  foldedTokens: string[],
+): { start: number; end: number }[] {
+  const tokens = foldedTokens.filter(Boolean);
+  if (!tokens.length) return [];
+  const { folded, map } = foldWithMap(text);
+  const raw: { start: number; end: number }[] = [];
+  for (const tok of tokens) {
+    let from = 0;
+    while (from <= folded.length - tok.length) {
+      const idx = folded.indexOf(tok, from);
+      if (idx === -1) break;
+      const endFold = idx + tok.length - 1;
+      raw.push({ start: map[idx], end: map[endFold] + 1 });
+      from = idx + tok.length;
+    }
+  }
+  raw.sort((a, b) => a.start - b.start);
+  const merged: { start: number; end: number }[] = [];
+  for (const r of raw) {
+    const last = merged[merged.length - 1];
+    if (last && r.start <= last.end) last.end = Math.max(last.end, r.end);
+    else merged.push({ ...r });
+  }
+  return merged;
+}
+
+/** "586 TCN" / "30 SCN"; fractional years are truncated for display. */
+export function formatYearNumber(y: number): string {
+  const abs = Math.trunc(Math.abs(y));
+  return y < 0 ? `${abs} TCN` : `${abs} SCN`;
+}
+
+/** Full label for an event (handles prologue, "Before", and spans). */
+export function formatEventYear(ev: Pick<TimelineEvent, 'year' | 'endYear' | 'before' | 'prologue'>): string {
+  if (ev.prologue || ev.year === null) return 'Trước thời gian';
+  const start = ev.before ? `Trước ${Math.trunc(Math.abs(ev.year))} TCN` : formatYearNumber(ev.year);
+  if (ev.endYear !== null && ev.endYear > ev.year) {
+    return `${start} – ${formatYearNumber(ev.endYear)}`;
+  }
+  return start;
+}
+
+/** Label for the end of a span (for ribbons). */
+export function formatSpanEnd(ev: TimelineEvent): string | null {
+  if (ev.prologue || ev.year === null || ev.endYear === null || ev.endYear <= ev.year) return null;
+  return formatYearNumber(ev.endYear);
+}
+
+/** "1–3, 5, 8–10" */
+export function formatChapterList(chs: number[]): string {
+  if (!chs.length) return '';
+  const sorted = [...chs].sort((a, b) => a - b);
+  const parts: string[] = [];
+  let start = sorted[0];
+  let prev = sorted[0];
+  for (let i = 1; i <= sorted.length; i++) {
+    const cur = sorted[i];
+    if (cur === prev + 1) {
+      prev = cur;
+      continue;
+    }
+    parts.push(start === prev ? `${start}` : `${start}–${prev}`);
+    start = cur;
+    prev = cur;
+  }
+  return parts.join(', ');
+}
+
+/** Short reference summary for cards, e.g. "II Các Vua 15" or "Mat 1 · Mác 1". */
+export function shortRefs(ev: TimelineEvent, booksById: Map<number, BookMeta>): string {
+  return ev.refs
+    .map((r) => `${booksById.get(r.b)?.short ?? `Sách ${r.b}`} ${formatChapterList(r.chs)}`)
+    .join(' · ');
+}
+
+/** Full book name reference part, e.g. "II Các Vua 15". */
+export function fullRef(part: RefPart, booksById: Map<number, BookMeta>): string {
+  return `${booksById.get(part.b)?.name ?? `Sách ${part.b}`} ${formatChapterList(part.chs)}`;
+}
+
+/** Total number of chapters referenced by an event. */
+export function chapterCount(ev: TimelineEvent): number {
+  return ev.refs.reduce((sum, r) => sum + r.chs.length, 0);
+}
+
+export function cx(...parts: Array<string | false | null | undefined>): string {
+  return parts.filter(Boolean).join(' ');
+}
+
+export function clamp(v: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, v));
+}
