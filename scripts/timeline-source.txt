@@ -11,7 +11,7 @@ Before 2500 BC	Covenant of the Rainbow	Genesis 9
 Before 2500 BC	Shem, Ham and Japheth	Genesis 10
 Before 2100 BC	Job's Suffering and Faith	Job 1 - 42
 Before 2100 BC	The Tower of Babel	Genesis 11
-2091 BC	God Sends Abram to Egypt	Genesis 12
+2091 BC	God Calls Abram	Genesis 12
 2090 BC	The Famine in Canaan	Genesis 12:10
 2085 BC	Abram and Lot Part Ways	Genesis 13
 2085 BC	Abram Promised Many Descendants	Genesis 13:14
@@ -349,12 +349,12 @@ Before 2100 BC	The Tower of Babel	Genesis 11
 730 BC	Isaiah Prophesies Judgment on Assyria	Isaiah 10
 730 BC	Isaiah Prophesies The Root of Jesse	Isaiah 11
 730 BC	Isaiah's Joyful Thanksgiving	Isaiah 12
-725 BC	Isaiah Prophesies against the Nations	Isaiah 13 - 22
+725 BC	Isaiah Prophesies against the Nations	Isaiah 13 - 21
 725 BC	Isaiah's Valley of Vision	Isaiah 22
 725 BC	Isaiah's Burden of Tyre	Isaiah 23
 725 BC	Devastation on the Earth	Isaiah 24
 725 BC	Isaiah's Songs of Praise	Isaiah 25 - 27
-725 BC	Isaiah's Further Warnings	Isaiah 28 - 32
+725 BC	Isaiah's Further Warnings	Isaiah 28 - 31
 725 BC	Isaiah Prophesies a King Shall Reign	Isaiah 32
 725 BC	Isaiah Declares God's Judgments	Isaiah 33, 34
 725 BC	Isaiah Declares the Joyful Will Flourish in Zion	Isaiah 35
@@ -407,7 +407,7 @@ Before 2100 BC	The Tower of Babel	Genesis 11
 588 BC	Jeremiah Prophesies Judgment on Judah	Jeremiah 34 - 45
 588 BC	Siege of Jerusalem Begins	Ezekiel 24
 587 BC	God's Vengeance on Ammon and Edom	Ezekiel 25
-586 BC	The Fall of Jerusalem	2 Kings 25, Jeremiah 52
+586 BC	The Fall of Jerusalem	2 Kings 25:8, Jeremiah 52
 586 BC	Psalms of Desolation (Jer. 52)	Psalms 74, 79
 586 BC	Jeremiah Prophesies against Babylon	Jeremiah 50, 51
 586 BC	Jeremiah's Lamentations	Lamentations 1 - 5
@@ -471,7 +471,7 @@ Before 2100 BC	The Tower of Babel	Genesis 11
 444 BC	People Settle in Jerusalem	Nehemiah 11, 12
 432 BC	Nehemiah Restores Laws	Nehemiah 13
 430 BC	The Word of the LORD by Malachi	Malachi 1 - 4
-6 BC	Birth of John the Baptist	Luke 1, John 1:6
+6 BC	Birth of John the Baptist	Luke 1
 6 BC	Augustus Taxes the Roman Empire	Luke 2
 5 BC	Birth of Jesus	Matthew 1, Mark 1, Luke 2:6, John 1:14
 5 BC	Visit of the Magi	Matthew 2
@@ -479,7 +479,7 @@ Before 2100 BC	The Tower of Babel	Genesis 11
 4 BC	Slaughter of Infants	Matthew 2:16
 4 BC	Return to Nazareth	Matthew 2:23
 8 AD	The Boy Jesus at the Temple	Luke 2:41
-26 AD	John the Baptist Prepares the Way	Matthew 3, Mark 1:4, Luke 3, John 1:15
+26 AD	John the Baptist Prepares the Way	Matthew 3, Mark 1:4, Luke 3, John 1:6-13, John 1:15
 26 AD	The Baptism of Jesus	Matthew 3:13, Mark 1:9, Luke 3:21
 27 AD	Temptation of Jesus	Matthew 4, Mark 1:12, Luke 4
 27 AD	Jesus Calls his First Disciples	Matthew 4:18, Mark 1:16, Luke 5

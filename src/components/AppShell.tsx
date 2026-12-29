@@ -12,7 +12,7 @@ import ReaderOverlay from './ReaderOverlay';
 import SearchPalette from './SearchPalette';
 import AboutDialog from './AboutDialog';
 
-const EMPTY_FILTER: FilterState = { testament: 'ALL', era: null, bookId: null, query: '' };
+const EMPTY_FILTER: FilterState = { testament: 'ALL', bookId: null, query: '' };
 
 function bandKeyOf(ev: TimelineEvent): string {
   return ev.prologue || ev.year === null ? 'p' : String(ev.year);
@@ -90,14 +90,6 @@ export default function AppShell({ data }: { data: TimelineData }) {
     [bumpReset],
   );
 
-  const onEra = useCallback(
-    (era: string | null) => {
-      setFilter((prev) => ({ ...prev, era }));
-      bumpReset();
-    },
-    [bumpReset],
-  );
-
   const onBook = useCallback(
     (bookId: number | null) => {
       setFilter((prev) => ({ ...prev, bookId }));
@@ -118,7 +110,7 @@ export default function AppShell({ data }: { data: TimelineData }) {
 
   const applyQueryFilter = useCallback(
     (q: string) => {
-      setFilter({ testament: 'ALL', era: null, bookId: null, query: q });
+      setFilter({ testament: 'ALL', bookId: null, query: q });
       bumpReset();
     },
     [bumpReset],
@@ -195,7 +187,7 @@ export default function AppShell({ data }: { data: TimelineData }) {
   /* ---------------- search pickers ---------------- */
   const pickBook = useCallback(
     (book: BookMeta) => {
-      setFilter({ testament: 'ALL', era: null, bookId: book.id, query: '' });
+      setFilter({ testament: 'ALL', bookId: book.id, query: '' });
       bumpReset();
       setSearchOpen(false);
     },
@@ -273,9 +265,6 @@ export default function AppShell({ data }: { data: TimelineData }) {
       <Toolbar
         testament={filter.testament}
         onTestament={onTestament}
-        eras={eras}
-        era={filter.era}
-        onEra={onEra}
         books={books}
         bookId={filter.bookId}
         onBook={onBook}

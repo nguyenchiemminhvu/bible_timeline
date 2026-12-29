@@ -22,7 +22,7 @@ import {
   makeErasById,
   overlappingEvents,
 } from '@/lib/filters';
-import { formatChapterList, formatEventYear, formatYearNumber, shortRefs } from '@/lib/format';
+import { formatEventYear, formatYearNumber, fullRef, shortRefs } from '@/lib/format';
 import { eraStyle, Flourish } from './Ornaments';
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -158,6 +158,10 @@ function ReaderModal({
   const bookState = useBook(activeBookId, retryKey);
   const book = bookState.id === activeBookId ? bookState.data : null;
   const chapterData = book && activeChapter !== null ? book.chapters.find((ch) => ch.c === activeChapter) : null;
+  const visibleVerses = chapterData?.v.filter(([num]) => {
+    if (!activeRef?.ranges?.length) return true;
+    return activeRef.ranges.some((range) => num >= range.start && num <= range.end);
+  });
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const versesRef = useRef<HTMLDivElement | null>(null);
@@ -420,7 +424,7 @@ function ReaderModal({
                         {ev.refs.map((r) => (
                           <span key={r.b} className="reader-refpill">
                             <BookOpen size={11} strokeWidth={2} className="text-[color:var(--era-color)]" />
-                            {booksById.get(r.b)?.name} {formatChapterList(r.chs)}
+                            {fullRef(r, booksById)}
                           </span>
                         ))}
                       </div>
@@ -562,11 +566,11 @@ function ReaderModal({
                             <span className="text-gold-bright">{activeChapter}</span>
                           </h3>
                           <span className="shrink-0 text-[11px] font-medium tabular-nums text-ink-faint">
-                            {chapterData.v.length} câu
+                            {visibleVerses?.length ?? 0} câu
                           </span>
                         </div>
                         <p className="verse-text">
-                          {chapterData.v.map(([num, text], i) => {
+                          {visibleVerses?.map(([num, text], i) => {
                             const cls = hitCls(num);
                             if (i === 0) {
                               const chars = Array.from(text);

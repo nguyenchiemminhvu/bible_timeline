@@ -65,7 +65,6 @@ export function filterEvents(
   return events.filter((ev) => {
     if (filter.testament === 'OT' && ev.testament === 'NT') return false;
     if (filter.testament === 'NT' && ev.testament === 'OT') return false;
-    if (filter.era && ev.era !== filter.era) return false;
     if (filter.bookId !== null && !ev.books.includes(filter.bookId)) return false;
     if (tokens.length) {
       const hay = eventHaystack(ev, booksById, erasById);
@@ -76,13 +75,23 @@ export function filterEvents(
 }
 
 export function isFilterActive(f: FilterState): boolean {
-  return f.testament !== 'ALL' || f.era !== null || f.bookId !== null || f.query.trim() !== '';
+  return f.testament !== 'ALL' || f.bookId !== null || f.query.trim() !== '';
 }
 
 /** Flatten an event's references into an ordered list of (book, chapter). */
 export function buildChapterRefs(ev: TimelineEvent): ReaderChapterRef[] {
   const out: ReaderChapterRef[] = [];
-  for (const r of ev.refs) for (const c of r.chs) out.push({ b: r.b, c });
+  for (const r of ev.refs) {
+    for (const c of r.chs) {
+      out.push({
+        b: r.b,
+        c,
+        ranges: r.ranges
+          ?.filter((item) => item.c === c)
+          .map(({ start, end }) => ({ start, end })),
+      });
+    }
+  }
   return out;
 }
 

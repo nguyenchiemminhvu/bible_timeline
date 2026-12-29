@@ -3,6 +3,13 @@ export type Testament = 'OT' | 'NT' | 'MIXED';
 export interface RefPart {
   b: number;
   chs: number[];
+  ranges?: VerseRange[];
+}
+
+export interface VerseRange {
+  c: number;
+  start: number;
+  end: number;
 }
 
 export interface TimelineEvent {
@@ -90,11 +97,11 @@ export type ReaderState =
 export interface ReaderChapterRef {
   b: number;
   c: number;
+  ranges?: Pick<VerseRange, 'start' | 'end'>[];
 }
 
 export interface FilterState {
   testament: 'ALL' | 'OT' | 'NT';
-  era: string | null;
   bookId: number | null;
   query: string;
 }

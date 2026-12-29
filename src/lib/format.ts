@@ -109,14 +109,42 @@ export function formatChapterList(chs: number[]): string {
 
 /** Short reference summary for cards, e.g. "II Các Vua 15" or "Mat 1 · Mác 1". */
 export function shortRefs(ev: TimelineEvent, booksById: Map<number, BookMeta>): string {
-  return ev.refs
-    .map((r) => `${booksById.get(r.b)?.short ?? `Sách ${r.b}`} ${formatChapterList(r.chs)}`)
-    .join(' · ');
+  return ev.refs.map((r) => formatRefPart(r, booksById, true)).join(' · ');
 }
 
 /** Full book name reference part, e.g. "II Các Vua 15". */
 export function fullRef(part: RefPart, booksById: Map<number, BookMeta>): string {
-  return `${booksById.get(part.b)?.name ?? `Sách ${part.b}`} ${formatChapterList(part.chs)}`;
+  return formatRefPart(part, booksById, false);
+}
+
+function formatRefPart(part: RefPart, booksById: Map<number, BookMeta>, short: boolean): string {
+  const book = booksById.get(part.b);
+  const name = short ? book?.short : book?.name;
+  const chapters = [...part.chs].sort((a, b) => a - b);
+  const labels: string[] = [];
+  for (let i = 0; i < chapters.length; ) {
+    const chapter = chapters[i];
+    const ranges = (part.ranges ?? []).filter((range) => range.c === chapter);
+    if (ranges.length) {
+      const verses = ranges
+        .map((range) => (range.start === range.end ? `${range.start}` : `${range.start}–${range.end}`))
+        .join(', ');
+      labels.push(`${chapter}:${verses}`);
+      i += 1;
+      continue;
+    }
+    let end = i + 1;
+    while (
+      end < chapters.length &&
+      chapters[end] === chapters[end - 1] + 1 &&
+      !(part.ranges ?? []).some((range) => range.c === chapters[end])
+    ) {
+      end += 1;
+    }
+    labels.push(formatChapterList(chapters.slice(i, end)));
+    i = end;
+  }
+  return `${name ?? `Sách ${part.b}`} ${labels.join(', ')}`;
 }
 
 /** Total number of chapters referenced by an event. */

@@ -1,20 +1,14 @@
 'use client';
 
 import { ChevronDown, Maximize2, Minimize2, Minus, Plus, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
-import type { BookMeta, Era } from '@/lib/types';
+import type { BookMeta } from '@/lib/types';
 import { ZOOM_MAX, ZOOM_MIN } from '@/lib/layout';
-import { eraStyle } from './Ornaments';
 
 type TestamentFilter = 'ALL' | 'OT' | 'NT';
 
 interface ToolbarProps {
   testament: TestamentFilter;
   onTestament: (t: TestamentFilter) => void;
-  eras: Era[];
-  era: string | null;
-  onEra: (era: string | null) => void;
   books: BookMeta[];
   bookId: number | null;
   onBook: (id: number | null) => void;
@@ -53,112 +47,6 @@ function SegmentedControl({
           onClick={() => onTestament(it.id)}
         >
           {it.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function EraChips({
-  eras,
-  era,
-  onEra,
-}: {
-  eras: Era[];
-  era: string | null;
-  onEra: (era: string | null) => void;
-}) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ left: false, right: false });
-
-  // Keep the active era chip in view when the filter changes from outside the strip.
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el || !era) return;
-    const active = el.querySelector<HTMLElement>('.era-chip[data-active="true"]');
-    if (!active) return;
-    const ar = active.getBoundingClientRect();
-    const er = el.getBoundingClientRect();
-    if (ar.left < er.left + 16) el.scrollBy({ left: ar.left - er.left - 24, behavior: 'smooth' });
-    else if (ar.right > er.right - 16) el.scrollBy({ left: ar.right - er.right + 24, behavior: 'smooth' });
-  }, [era]);
-
-  // Fade only the side(s) that actually hide more chips, and let the mouse
-  // wheel scroll the strip horizontally so later eras stay easy to reach.
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const update = () => {
-      const max = el.scrollWidth - el.clientWidth;
-      const left = el.scrollLeft > 3;
-      const right = max > 3 && el.scrollLeft < max - 3;
-      setEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
-    };
-    const onWheel = (e: WheelEvent) => {
-      if (el.scrollWidth <= el.clientWidth + 1) return;
-      const dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0;
-      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
-      const delta = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
-      if (!delta) return;
-      const max = el.scrollWidth - el.clientWidth;
-      const next = Math.max(0, Math.min(max, el.scrollLeft + delta));
-      if (next !== el.scrollLeft) {
-        e.preventDefault();
-        el.scrollLeft = next;
-      }
-    };
-    update();
-    el.addEventListener('scroll', update, { passive: true });
-    el.addEventListener('wheel', onWheel, { passive: false });
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => {
-      el.removeEventListener('scroll', update);
-      el.removeEventListener('wheel', onWheel);
-      ro.disconnect();
-    };
-  }, []);
-
-  let mask: string | undefined;
-  if (edges.left && edges.right) {
-    mask = 'linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%)';
-  } else if (edges.left) {
-    mask = 'linear-gradient(90deg, transparent 0, #000 22px, #000 100%)';
-  } else if (edges.right) {
-    mask = 'linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%)';
-  }
-
-  return (
-    <div
-      ref={scrollerRef}
-      className="no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto py-1"
-      style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
-      role="group"
-      aria-label="Lọc theo thời kỳ lịch sử"
-    >
-      <button
-        type="button"
-        className="era-chip"
-        data-active={era === null}
-        aria-pressed={era === null}
-        onClick={() => onEra(null)}
-      >
-        Tất cả thời kỳ
-      </button>
-      {eras.map((e) => (
-        <button
-          key={e.id}
-          type="button"
-          className="era-chip"
-          style={eraStyle(e.id)}
-          data-active={era === e.id}
-          aria-pressed={era === e.id}
-          onClick={() => onEra(era === e.id ? null : e.id)}
-          title={`${e.name} · ${e.rangeLabel}`}
-        >
-          <span className="era-dot" />
-          <span className="era-num">{e.num}</span>
-          {e.name}
         </button>
       ))}
     </div>
@@ -312,9 +200,6 @@ export default function Toolbar(props: ToolbarProps) {
   const {
     testament,
     onTestament,
-    eras,
-    era,
-    onEra,
     books,
     bookId,
     onBook,
@@ -330,12 +215,8 @@ export default function Toolbar(props: ToolbarProps) {
   return (
     <div className="glass-strong relative z-30 shrink-0 border-b border-line">
       {/* Desktop */}
-      <div className="hidden h-[54px] items-center gap-2.5 px-4 md:flex">
+      <div className="hidden h-[54px] items-center justify-between gap-3 px-4 md:flex">
         <SegmentedControl testament={testament} onTestament={onTestament} />
-        <span className="divider-v" />
-        <div className="min-w-0 flex-1">
-          <EraChips eras={eras} era={era} onEra={onEra} />
-        </div>
         <div className="flex shrink-0 items-center gap-2">
           {filterActive && (
             <button type="button" className="btn-soft !h-8 !border-gold-line !bg-gold-soft !text-gold-bright" onClick={onClearFilters}>
@@ -355,30 +236,27 @@ export default function Toolbar(props: ToolbarProps) {
       </div>
 
       {/* Mobile */}
-      <div className="flex flex-col gap-1 px-3 pb-1.5 pt-2 md:hidden">
-        <div className="flex items-center gap-2">
-          <SegmentedControl testament={testament} onTestament={onTestament} dense />
-          <div className="ml-auto flex min-w-0 items-center gap-1.5">
-            {filterActive && (
-              <button
-                type="button"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold-line bg-gold-soft text-gold-bright"
-                onClick={onClearFilters}
-                aria-label="Xóa bộ lọc"
-              >
-                <X size={14} strokeWidth={2.4} />
-              </button>
-            )}
-            <BookSelect books={books} bookId={bookId} onBook={onBook} dense />
-            <ExpandAllButton
-              hasStackable={hasStackable}
-              allGroupsExpanded={allGroupsExpanded}
-              onToggleExpandAll={onToggleExpandAll}
-              iconOnly
-            />
-          </div>
+      <div className="flex items-center justify-between gap-2 px-3 py-2 md:hidden">
+        <SegmentedControl testament={testament} onTestament={onTestament} dense />
+        <div className="flex min-w-0 items-center gap-1.5">
+          {filterActive && (
+            <button
+              type="button"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold-line bg-gold-soft text-gold-bright"
+              onClick={onClearFilters}
+              aria-label="Xóa bộ lọc"
+            >
+              <X size={14} strokeWidth={2.4} />
+            </button>
+          )}
+          <BookSelect books={books} bookId={bookId} onBook={onBook} dense />
+          <ExpandAllButton
+            hasStackable={hasStackable}
+            allGroupsExpanded={allGroupsExpanded}
+            onToggleExpandAll={onToggleExpandAll}
+            iconOnly
+          />
         </div>
-        <EraChips eras={eras} era={era} onEra={onEra} />
       </div>
     </div>
   );

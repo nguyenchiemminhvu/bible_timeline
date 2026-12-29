@@ -212,17 +212,36 @@ function parseYearToken(token, title) {
   throw new Error(`Unparseable year token: ${JSON.stringify(token)} (${title})`);
 }
 
-/** Parse a free-form English reference list into [{b, chs}] */
+/**
+ * Parse references into chapter lists and keep explicit verse starts so shared
+ * chapters can be divided into non-overlapping event ranges later.
+ */
 function parseRefString(raw, bookChapterCounts) {
   const matches = [...raw.matchAll(BOOK_RE)];
   if (!matches.length) throw new Error(`No book found in reference: ${raw}`);
   const byBook = new Map();
+  const verseStarts = [];
   for (let i = 0; i < matches.length; i++) {
     const m = matches[i];
     const bookId = aliasToId.get(m[1]);
     let spec = raw.slice(m.index + m[0].length, i + 1 < matches.length ? matches[i + 1].index : raw.length);
-    // "Deuteronomy 4:44 - 31" style: verse -> chapter range
-    spec = spec.replace(/(\d+)\s*:\s*\d+\s*[-–]\s*(\d+)(?!\s*:)/g, '$1 - $2');
+    for (const verseMatch of spec.matchAll(/(\d+)\s*:\s*(\d+)(?:\s*[-–]\s*(\d+))?/g)) {
+      const c = Number(verseMatch[1]);
+      const start = Number(verseMatch[2]);
+      const end = verseMatch[3] ? Number(verseMatch[3]) : start;
+      // The source uses "4:44 - 31" to mean chapters 4–31, not verses 44–31.
+      if (end < start) {
+        if (bookId === 5 && c === 4 && start === 44 && end === 31) {
+          verseStarts.push({ b: bookId, c, start, end: start });
+        }
+        continue;
+      }
+      verseStarts.push({ b: bookId, c, start, end });
+    }
+    // Preserve the source's "Deuteronomy 4:44 - 31" chapter-range notation.
+    spec = spec.replace(/(\d+)\s*:\s*(\d+)\s*[-–]\s*(\d+)(?!\s*:)/g, (_, c, start, end) =>
+      Number(end) < Number(start) ? `${c} - ${end}` : `${c}`,
+    );
     // Remove remaining verse designators ("12:10", "4:44 - 45")
     spec = spec.replace(/\s*:\s*\d+(?:\s*[-–]\s*\d+)?/g, '');
     spec = spec.replace(/\([^)]*\)/g, ' ');
@@ -243,9 +262,14 @@ function parseRefString(raw, bookChapterCounts) {
     if (!byBook.has(bookId)) byBook.set(bookId, new Set());
     for (const c of chs) byBook.get(bookId).add(c);
   }
-  return [...byBook.entries()]
-    .sort((a, b) => a[0] - b[0])
-    .map(([b, set]) => ({ b, chs: [...set].sort((x, y) => x - y) }));
+  return {
+    refs: [...byBook.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([b, set]) => ({ b, chs: [...set].sort((x, y) => x - y) })),
+    verseStarts: verseStarts.filter((v, i, all) =>
+      all.findIndex((item) => item.b === v.b && item.c === v.c && item.start === v.start && item.end === v.end) === i,
+    ),
+  };
 }
 
 function yearLabel(year, before = false) {
@@ -383,7 +407,8 @@ for (let i = 0; i < srcLines.length; i++) {
     if (yt.year < prevYear) console.warn(`  ! non-monotonic year at #${n}: ${yt.year} < ${prevYear}`);
     prevYear = yt.year;
   }
-  const refs = parseRefString(refRaw, bookChapterCounts);
+    const parsedRefs = parseRefString(refRaw, bookChapterCounts);
+    const refs = parsedRefs.refs;
   const books = refs.map((r) => r.b);
   const testament = books.every((b) => b <= 39) ? 'OT' : books.every((b) => b >= 40) ? 'NT' : 'MIXED';
   const vi = viMap.get(n);
@@ -400,9 +425,10 @@ for (let i = 0; i < srcLines.length; i++) {
     before: yt.before,
     prologue: yt.prologue,
     title: vi.title,
-    titleEn: titleEn.trim(),
-    refRaw: refRaw.trim(),
-    refs,
+      titleEn: titleEn.trim(),
+      refRaw: refRaw.trim(),
+      refs,
+      verseStarts: parsedRefs.verseStarts,
     books,
     testament,
     era: '',
@@ -430,7 +456,8 @@ if (fs.existsSync(extraPath)) {
 let extraSerial = 0;
 for (const ex of extras) {
   extraSerial += 1;
-  const refs = parseRefString(ex.refRaw, bookChapterCounts);
+    const parsedRefs = parseRefString(ex.refRaw, bookChapterCounts);
+    const refs = parsedRefs.refs;
   const books = refs.map((r) => r.b);
   const testament = books.every((b) => b <= 39) ? 'OT' : books.every((b) => b >= 40) ? 'NT' : 'MIXED';
   const ev = {
@@ -441,9 +468,10 @@ for (const ex of extras) {
     before: false,
     prologue: false,
     title: ex.title,
-    titleEn: '',
-    refRaw: ex.refRaw,
-    refs,
+      titleEn: '',
+      refRaw: ex.refRaw,
+      refs,
+      verseStarts: parsedRefs.verseStarts,
     books,
     testament,
     era: '',
@@ -452,6 +480,68 @@ for (const ex of extras) {
   };
   ev.era = eraForEvent(ev);
   events.push(ev);
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Split shared chapters at explicit verse starts                    */
+/* ------------------------------------------------------------------ */
+const verseCounts = bible.books.map((book) => book.chapters.map((ch) => ch.verses.length));
+const chapterGroups = new Map();
+for (const ev of events) {
+  for (const ref of ev.refs) {
+    for (const c of ref.chs) {
+      const anchors = ev.verseStarts.filter((v) => v.b === ref.b && v.c === c);
+      for (const anchor of anchors) {
+        if (anchor.start < 1 || anchor.end > (verseCounts[ref.b - 1]?.[c - 1] ?? 0)) {
+          throw new Error(`Verse range ${ref.b}:${c}:${anchor.start}-${anchor.end} is out of range in ${ev.refRaw}`);
+        }
+      }
+      const key = `${ref.b}:${c}`;
+      if (!chapterGroups.has(key)) chapterGroups.set(key, []);
+      const starts = anchors.length ? anchors : [{ start: 1, end: 1, b: ref.b, c }];
+      for (const anchor of starts) {
+        chapterGroups.get(key).push({
+          ref,
+          b: ref.b,
+          c,
+          start: anchor.start,
+          anchor,
+        });
+      }
+    }
+  }
+}
+
+for (const entries of chapterGroups.values()) {
+  // Psalms collections intentionally overlap individual psalms/authorship groups.
+  if (entries[0].b === 19) continue;
+  const maxVerse = verseCounts[entries[0].b - 1][entries[0].c - 1];
+  const uniqueStarts = [...new Set(entries.map((entry) => entry.start))].sort((a, b) => a - b);
+  if (uniqueStarts.length < 2) continue;
+
+  // If all references are verse-specific, the earliest one also owns any
+  // preceding verses so the chapter remains completely reachable.
+  const hasWholeChapterRef = entries.some((entry) => entry.anchor.start === 1 && entry.anchor.end === 1);
+  if (!hasWholeChapterRef && uniqueStarts[0] > 1) {
+    const first = uniqueStarts[0];
+    for (const entry of entries) if (entry.start === first) entry.start = 1;
+  }
+  const starts = [...new Set(entries.map((entry) => entry.start))].sort((a, b) => a - b);
+  for (const entry of entries) {
+    const startIndex = starts.indexOf(entry.start);
+    const nextStart = starts[startIndex + 1] ?? maxVerse + 1;
+    const explicitEnd = entry.anchor.end > entry.anchor.start ? entry.anchor.end : maxVerse;
+    const end = Math.min(nextStart - 1, explicitEnd);
+    if (end < entry.start) continue;
+    if (!entry.ref.ranges) entry.ref.ranges = [];
+    entry.ref.ranges.push({ c: entry.c, start: entry.start, end });
+  }
+}
+for (const ev of events) {
+  delete ev.verseStarts;
+  for (const ref of ev.refs) {
+    if (ref.ranges) ref.ranges.sort((a, b) => a.c - b.c || a.start - b.start);
+  }
 }
 
 // Sort: prologue first, then year, then order
@@ -467,7 +557,7 @@ events.forEach((ev, i) => {
 });
 
 /* ------------------------------------------------------------------ */
-/* 5. Coverage validation                                              */
+/* 6. Coverage validation                                              */
 /* ------------------------------------------------------------------ */
 const coverage = Array.from({ length: 66 }, () => new Set());
 for (const ev of events) for (const r of ev.refs) for (const c of r.chs) coverage[r.b - 1].add(c);
@@ -479,7 +569,7 @@ for (let b = 0; b < 66; b++) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. Write timeline.json                                              */
+/* 7. Write timeline.json                                              */
 /* ------------------------------------------------------------------ */
 fs.mkdirSync(OUT_PUBLIC, { recursive: true });
 const timeline = {
