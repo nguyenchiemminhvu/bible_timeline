@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  BookOpen,
   Layers,
   MousePointerClick,
   MoveHorizontal,
@@ -17,7 +16,6 @@ import { BrandMark, Flourish } from './Ornaments';
 interface AboutDialogProps {
   open: boolean;
   onClose: () => void;
-  stats: { books: number; chapters: number; verses: number; events: number; eras: number };
   onOpenSearch: () => void;
 }
 
@@ -45,7 +43,7 @@ const TIPS = [
   {
     icon: Search,
     title: 'Tìm kiếm toàn văn',
-    text: 'Nhấn Ctrl / ⌘ + K (hoặc “/”) để tìm theo từ khóa, tên sách, nhân vật hay năm (vd: 586 TCN, 30 SCN) trên cả 31.102 câu.',
+    text: 'Nhấn Ctrl / ⌘ + K (hoặc “/”) để tìm theo từ khóa, tên sách, nhân vật hay năm (vd: 586 TCN, 30 SCN) trong toàn bộ Kinh Thánh.',
   },
   {
     icon: SunMoon,
@@ -54,7 +52,7 @@ const TIPS = [
   },
 ];
 
-export default function AboutDialog({ open, onClose, stats, onOpenSearch }: AboutDialogProps) {
+export default function AboutDialog({ open, onClose, onOpenSearch }: AboutDialogProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -122,29 +120,8 @@ export default function AboutDialog({ open, onClose, stats, onOpenSearch }: Abou
                 <Flourish width={170} />
               </div>
               <p className="mx-auto mt-3 max-w-xl text-center font-serif text-[15px] italic leading-relaxed text-ink-soft">
-                Dòng thời gian tương tác đưa bạn đi từ Sáng-thế Ký đến Khải-huyền: mỗi sự kiện là một cuộn sách mở
-                ra trọn vẹn các chương Kinh Thánh liên quan, còn những phân đoạn chồng lấp nhau về thời gian được
-                xếp thành các nhánh song song để bạn nhìn thấy “ai đang ở cùng thời với ai”.
+                Dòng thời gian đưa bạn đi từ Sáng-thế Ký đến Khải-huyền.
               </p>
-
-              <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                {[
-                  { n: stats.books, l: 'sách' },
-                  { n: stats.chapters.toLocaleString('vi-VN'), l: 'chương' },
-                  { n: stats.verses.toLocaleString('vi-VN'), l: 'câu Kinh Thánh' },
-                  { n: stats.events, l: 'sự kiện · 9 thời kỳ' },
-                ].map((s) => (
-                  <div
-                    key={s.l}
-                    className="rounded-xl border border-line bg-surface-2/55 px-3 py-3 text-center"
-                  >
-                    <div className="font-display text-[1.65rem] font-bold leading-none text-gold-bright">{s.n}</div>
-                    <div className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
-                      {s.l}
-                    </div>
-                  </div>
-                ))}
-              </div>
 
               <h3 className="mt-6 font-display text-[1.3rem] font-semibold text-ink">Cách khám phá</h3>
               <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
@@ -164,27 +141,6 @@ export default function AboutDialog({ open, onClose, stats, onOpenSearch }: Abou
                     </div>
                   </div>
                 ))}
-              </div>
-
-              <h3 className="mt-6 font-display text-[1.3rem] font-semibold text-ink">Về dữ liệu</h3>
-              <div className="mt-2 space-y-2 rounded-xl border border-line-soft bg-surface-2/40 p-4 text-[12.5px] leading-relaxed text-ink-soft">
-                <p className="flex gap-2.5">
-                  <BookOpen size={15} className="mt-0.5 shrink-0 text-gold-bright" />
-                  <span>
-                    <strong className="font-semibold text-ink">Văn bản Kinh Thánh:</strong> bản Truyền thống (1926),
-                    đầy đủ 66 sách, 1.189 chương và 31.102 câu — không lược bỏ bất kỳ câu nào. Chữ “Ð” trong tệp gốc
-                    được chuẩn hóa thành “Đ” để hiển thị tiếng Việt đúng chính tả.
-                  </span>
-                </p>
-                <p className="flex gap-2.5">
-                  <Layers size={15} className="mt-0.5 shrink-0 text-gold-bright" />
-                  <span>
-                    <strong className="font-semibold text-ink">Niên biểu:</strong> 583 sự kiện theo dòng thời gian
-                    tham khảo BibleHub (ước tính, mang tính tương đối) cùng 1 sự kiện bổ sung về Lê-vi Ký 24–27 để
-                    toàn bộ các chương đều được bao phủ. Các mốc “Trước … TCN” là ước lệ; khoảng thời gian của triều
-                    đại và chức vụ tiên tri được nối dài để làm rõ sự chồng lấp.
-                  </span>
-                </p>
               </div>
 
               <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-line pt-4 sm:flex-row">

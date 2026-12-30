@@ -4,7 +4,7 @@
 4|Sự sa ngã của loài người|
 5|Ca-in giết A-bên|
 6|Gia phổ từ A-đam đến Nô-ê|
-7|Sự gian ác chọc giận Đức Chúa Trời|
+7|Sự gian ác của loài người|
 8|Cơn nước lụt lớn|
 9|Nước lụt rút đi|
 10|Giao ước cầu vồng|
@@ -14,7 +14,7 @@
 14|Đức Chúa Trời kêu gọi Áp-ram|
 15|Nạn đói tại Ca-na-an|
 16|Áp-ram và Lót chia tay|
-17|Lời hứa ban cho Áp-ram dòng dõi đông đúc|
+17|Lời hứa cho dòng dõi của Áp-ram|
 18|Áp-ram giải cứu Lót|
 19|Giao ước của Đức Chúa Trời với Áp-ram|
 20|Sa-rai và A-ga|
@@ -49,13 +49,13 @@
 49|Gia-cốp được đặt tên là Y-sơ-ra-ên|
 50|Dòng dõi của Ê-sau|
 51|Ra-chên qua đời|
-52|Chiêm bao của Giô-sép và sự phản bội của anh em|
+52|Chiêm bao của Giô-sép|
 53|Giô-sép bị bán làm nô lệ|
 54|Ta-ma lừa Giu-đa|
 55|Giô-sép thịnh vượng trong nhà Phô-ti-pha|
 56|Vợ Phô-ti-pha vu cáo Giô-sép|
 57|Giô-sép bị cầm tù|
-58|Chiêm bao của quan chước tửu và quan thợ làm bánh|
+58|Chiêm bao của quan hầu rượu và quan hầu bánh|
 59|Giô-sép giải chiêm bao của Pha-ra-ôn|
 60|Giô-sép được lập cai trị Ê-díp-tô|
 61|Bảy năm được mùa bắt đầu|
@@ -86,7 +86,7 @@
 86|Môi-se nhận Mười Điều Răn|
 87|Môi-se nhận Luật pháp|
 88|Chuẩn bị dựng Đền Tạm|
-89|Con bò vàng và cơn giận của Môi-se|
+89|Con bò vàng|
 90|Cuộc hành trình tiếp tục|
 91|Đền Tạm được dựng lên và đầy vinh quang|
 92|Luật về các của lễ|
@@ -106,7 +106,7 @@
 106|Nước từ vầng đá tại Mê-ri-ba|
 107|A-rôn qua đời|
 108|Con rắn bằng đồng|
-109|Ba-la-am và thiên sứ|
+109|Ba-lác sai Ba-la-am rủa sả Y-sơ-ra-ên|
 110|Lần kiểm dân thứ hai|
 111|Các con gái của Xê-lô-phát|
 112|Giô-suê được chọn kế vị Môi-se|

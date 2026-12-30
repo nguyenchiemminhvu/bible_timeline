@@ -19,7 +19,7 @@ function bandKeyOf(ev: TimelineEvent): string {
 }
 
 export default function AppShell({ data }: { data: TimelineData }) {
-  const { meta, eras, books, events } = data;
+  const { eras, books, events } = data;
 
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [filter, setFilter] = useState<FilterState>(EMPTY_FILTER);
@@ -238,16 +238,6 @@ export default function AppShell({ data }: { data: TimelineData }) {
   }, [reader, searchOpen, aboutOpen]);
 
   const hasOverlay = !!reader || searchOpen || aboutOpen;
-  const stats = useMemo(
-    () => ({
-      books: meta.stats.books,
-      chapters: meta.stats.chapters,
-      verses: meta.stats.verses,
-      events: events.length,
-      eras: eras.length,
-    }),
-    [meta.stats, events.length, eras.length],
-  );
 
   return (
     <div className="app-canvas relative flex h-dvh flex-col overflow-hidden">
@@ -259,7 +249,6 @@ export default function AppShell({ data }: { data: TimelineData }) {
         onToggleTheme={toggleTheme}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenAbout={() => setAboutOpen(true)}
-        stats={stats}
       />
 
       <Toolbar
@@ -348,7 +337,6 @@ export default function AppShell({ data }: { data: TimelineData }) {
       <AboutDialog
         open={aboutOpen}
         onClose={() => setAboutOpen(false)}
-        stats={stats}
         onOpenSearch={openSearchFromAbout}
       />
     </div>

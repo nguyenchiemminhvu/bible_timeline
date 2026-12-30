@@ -13,7 +13,7 @@
 133|Mặt trời dừng lại|
 134|Miền bắc Palestine bị đánh bại|
 135|Đất được chia cho các chi phái|
-136|Diễn từ từ biệt của Giô-suê|
+136|Bài giảng cuối cùng của Giô-suê|
 137|Mi-chê thờ hình tượng|
 138|Chi phái Đan chiếm La-ít và cướp tượng của Mi-chê|
 139|Vợ lẽ của người Lê-vi bị làm nhục|
@@ -79,7 +79,7 @@
 199|Giô-áp giết Áp-ne|
 200|Ích-bô-sết bị ám sát|
 201|Gia phổ của dân Y-sơ-ra-ên|
-202|Sau-lơ bị phế và thất bại|
+202|Sau-lơ tử trận|
 203|Đa-vít trị vì trên toàn cõi Y-sơ-ra-ên|-970
 204|Quân đội của Đa-vít thêm đông|
 205|Đa-vít rước Hòm Giao ước|
@@ -90,7 +90,7 @@
 210|Thi-thiên chiến thắng của Đa-vít (Thi-thiên 60)|
 211|Thi-thiên về Si-ôn (Thi-thiên 15)|
 212|Thi-thiên tôn vinh Đức Chúa Trời (Thi-thiên 24)|
-213|Lễ dâng tế của Đa-vít|
+213|Đa-vít và dân sự ngợi khen Đức Giê-hô-va|
 214|Thi-thiên ca ngợi (Thi-thiên 96, 105, 106)|
 215|Đa-vít quyết tâm xây Đền thờ|
 216|Đa-vít củng cố vương quốc|

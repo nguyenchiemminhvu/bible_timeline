@@ -10,7 +10,6 @@ interface SiteHeaderProps {
   onToggleTheme: () => void;
   onOpenSearch: () => void;
   onOpenAbout: () => void;
-  stats: { books: number; chapters: number; verses: number };
 }
 
 export default function SiteHeader({
@@ -18,7 +17,6 @@ export default function SiteHeader({
   onToggleTheme,
   onOpenSearch,
   onOpenAbout,
-  stats,
 }: SiteHeaderProps) {
   const [isMac, setIsMac] = useState(false);
   useEffect(() => {
@@ -34,14 +32,7 @@ export default function SiteHeader({
           <h1 className="wordmark truncate text-[1.2rem] text-ink sm:text-[1.42rem]">
             Thánh Kinh <span className="text-gold-bright">Niên Biểu</span>
           </h1>
-          <p className="brand-sub mt-1 hidden truncate sm:block">
-            Dòng thời gian Kinh Thánh
-            <span className="hidden xl:inline">
-              {' '}
-              · {stats.books} sách · {stats.chapters.toLocaleString('vi-VN')} chương ·{' '}
-              {stats.verses.toLocaleString('vi-VN')} câu
-            </span>
-          </p>
+          <p className="brand-sub mt-1 hidden whitespace-nowrap sm:block">Lịch sử cứu rỗi</p>
         </div>
       </div>
 

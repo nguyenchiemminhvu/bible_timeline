@@ -288,8 +288,10 @@
   line-height: 1;
 }
 .brand-sub {
-  font-size: 10px;
-  letter-spacing: 0.22em;
+  font-family: var(--font-be-vietnam), "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  font-size: 10.5px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-faint);
   font-weight: 600;

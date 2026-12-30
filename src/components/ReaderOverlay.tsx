@@ -575,6 +575,17 @@ function ReaderModal({
                             if (i === 0) {
                               const chars = Array.from(text);
                               const first = chars[0] ?? '';
+                              // Only drop-cap a leading letter/number. Verses that
+                              // start with punctuation (e.g. "(...") render normally
+                              // so the verse number and text stay intact.
+                              if (!/[\p{L}\p{N}]/u.test(first)) {
+                                return (
+                                  <span key={num} data-verse={num} className={cls}>
+                                    <span className="verse-num">{num}</span>
+                                    {text}{' '}
+                                  </span>
+                                );
+                              }
                               const rest = chars.slice(1).join('');
                               return (
                                 <span key={num} data-verse={num} className={cls}>

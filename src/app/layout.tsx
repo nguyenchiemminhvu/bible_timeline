@@ -27,7 +27,7 @@ const beVietnam = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: 'Thánh Kinh Niên Biểu — Dòng thời gian Kinh Thánh',
+  title: 'Thánh Kinh Niên Biểu — Lịch sử cứu rỗi',
   description:
     'Đọc trọn bộ Kinh Thánh tiếng Việt (66 sách, 1.189 chương, 31.102 câu) theo dòng thời gian tương tác: các sự kiện và phân đoạn Kinh Thánh chồng lấp được trình bày song song, kéo ngang, thu phóng và tra cứu.',
   applicationName: 'Thánh Kinh Niên Biểu',

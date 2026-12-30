@@ -112,7 +112,7 @@ const ERAS = [
   },
   {
     id: 'conquest',
-    name: 'Chinh phạt & Các Quan xét',
+    name: 'Tiến vào Đất hứa và Các Quan xét',
     subtitle: 'Giô-suê, các quan xét và buổi đầu của chế độ quân chủ',
     rangeLabel: '1406 – 1043 TCN',
     num: 'IV',
@@ -326,7 +326,18 @@ for (let i = 0; i < bible.books.length; i++) {
         }
         // The source uses Latin capital Eth (Ð U+00D0) in place of Vietnamese Đ (U+0110).
         // Normalise the single letter for correct Vietnamese typography (no text removed).
-        const text = v.text.replace(/\u00D0/g, '\u0110').trim();
+        // Some verses also carry the source's own verse-number markers, e.g. "(30:2) ..."
+        // or "... (20:43) ...". They duplicate the chapter:verse id the app renders
+        // (and break the first-letter drop cap when they lead the text), so strip them.
+        const text = v.text
+          .replace(/\u00D0/g, '\u0110')
+          .replace(/^\s*\(\s*\d+\s*[:\-–]\s*\d+\s*\)\s*/, '')
+          .replace(/\s*\(\s*\d+\s*[:\-–]\s*\d+\s*\)\s*/g, ' ')
+          .trim();
+        if (!text) throw new Error(`Empty verse text in ${name} ${ch.chapter}:${v.verse}`);
+        if (/\(\s*\d+\s*[:\-–]\s*\d+\s*\)/.test(text)) {
+          throw new Error(`Unstripped verse marker in ${name} ${ch.chapter}:${v.verse}`);
+        }
         hash.update(`${i}|${ch.chapter}|${v.verse}|${text}\n`);
         return [v.verse, text];
       }),
