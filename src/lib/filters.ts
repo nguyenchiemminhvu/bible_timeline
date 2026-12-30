@@ -113,7 +113,7 @@ export function eventsForChapter(events: TimelineEvent[], b: number, c: number):
 }
 
 /** Events whose time interval overlaps the target event's interval. */
-export function overlappingEvents(events: TimelineEvent[], target: TimelineEvent, limit = 10): TimelineEvent[] {
+export function overlappingEvents(events: TimelineEvent[], target: TimelineEvent): TimelineEvent[] {
   if (target.prologue || target.year === null) return [];
   const aStart = target.year;
   const aEnd = target.endYear ?? target.year;
@@ -125,7 +125,7 @@ export function overlappingEvents(events: TimelineEvent[], target: TimelineEvent
     if (aStart <= bEnd && bStart <= aEnd) out.push(ev);
   }
   out.sort((x, y) => (x.year! - y.year!) || x.order - y.order);
-  return out.slice(0, limit);
+  return out;
 }
 
 /** All event-chapter pairs (used for coverage stats). */

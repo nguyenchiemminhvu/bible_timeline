@@ -271,12 +271,39 @@
   background: var(--line-strong);
   border-radius: 999px;
 }
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+.reader-related-scroll {
+  cursor: grab;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  overscroll-behavior-x: contain;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+.reader-related-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+.reader-related-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.reader-related-scroll::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.reader-related-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--gold);
+  background-clip: padding-box;
+}
+.reader-related-scroll.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto !important;
+}
+.reader-related-scroll.is-dragging * {
+  cursor: grabbing !important;
+}
+.reader-related-scroll.is-dragging .related-card:hover {
+  transform: none;
 }
 
 /* ------------------------------------------------------------------

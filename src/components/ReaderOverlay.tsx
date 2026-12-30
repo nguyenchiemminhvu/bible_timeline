@@ -12,7 +12,15 @@ import {
   Clock,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import type { BookData, BookMeta, Era, ReaderChapterRef, ReaderState, TimelineEvent } from '@/lib/types';
 import { loadBook } from '@/lib/bible-client';
 import {
@@ -175,6 +183,12 @@ function ReaderModal({
   const prefersReducedRef = useRef(false);
   const [settledHit, setSettledHit] = useState<number | null>(null);
 
+  /* ---------------- related events drag scroller ---------------- */
+  const relatedRef = useRef<HTMLDivElement | null>(null);
+  const relatedDragRef = useRef<{ pointerId: number; startX: number; startLeft: number; dragging: boolean } | null>(null);
+  const relatedSuppressClickUntilRef = useRef(0);
+  const [relatedDragging, setRelatedDragging] = useState(false);
+
   useEffect(() => {
     prefersReducedRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }, []);
@@ -262,14 +276,76 @@ function ReaderModal({
     [],
   );
 
+  const onRelatedPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    const el = relatedRef.current;
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+    relatedDragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startLeft: el.scrollLeft,
+      dragging: false,
+    };
+  };
+  const onRelatedPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = relatedDragRef.current;
+    const el = relatedRef.current;
+    if (!d || !el || e.pointerId !== d.pointerId) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
+      relatedDragRef.current = null;
+      setRelatedDragging(false);
+      return;
+    }
+    const dx = e.clientX - d.startX;
+    if (!d.dragging) {
+      if (Math.abs(dx) < 5) return;
+      d.dragging = true;
+      d.startLeft = el.scrollLeft;
+      d.startX = e.clientX;
+      setRelatedDragging(true);
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+      return;
+    }
+    el.scrollLeft = d.startLeft - (e.clientX - d.startX);
+  };
+  const onRelatedPointerLeave = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = relatedDragRef.current;
+    if (d && !d.dragging && e.pointerId === d.pointerId) relatedDragRef.current = null;
+  };
+  const endRelatedDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = relatedDragRef.current;
+    const el = relatedRef.current;
+    if (!d || e.pointerId !== d.pointerId) return;
+    if (d.dragging) {
+      relatedSuppressClickUntilRef.current = performance.now() + 180;
+      try {
+        el?.releasePointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+      setRelatedDragging(false);
+    }
+    relatedDragRef.current = null;
+  };
+  const onRelatedClickCapture = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (performance.now() < relatedSuppressClickUntilRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
   /* ----- derived header data ----- */
   const era = ev ? erasById.get(ev.era) : undefined;
   const bookMeta = activeBookId !== null ? booksById.get(activeBookId) : undefined;
   const singleBook = new Set(activeRefs.map((r) => r.b)).size === 1;
   const manyChapters = activeRefs.length > 8;
   const related = useMemo(() => {
-    if (ev) return overlappingEvents(events, ev, 12).filter((r) => r.id !== ev.id);
-    if (reader.mode === 'verse') return eventsForChapter(events, reader.book, reader.chapter).slice(0, 14);
+    if (ev) return overlappingEvents(events, ev);
+    if (reader.mode === 'verse') return eventsForChapter(events, reader.book, reader.chapter);
     return [];
   }, [ev, events, reader]);
 
@@ -653,7 +729,17 @@ function ReaderModal({
                       </span>
                     </div>
                     {related.length > 0 ? (
-                      <div className="no-scrollbar -mx-1 mt-3 flex gap-2.5 overflow-x-auto px-1 pb-2">
+                      <div
+                        ref={relatedRef}
+                        className={`reader-related-scroll -mx-1 mt-3 flex gap-2.5 overflow-x-auto px-1 pb-2.5 ${relatedDragging ? 'is-dragging' : ''}`}
+                        onPointerDown={onRelatedPointerDown}
+                        onPointerMove={onRelatedPointerMove}
+                        onPointerUp={endRelatedDrag}
+                        onPointerCancel={endRelatedDrag}
+                        onPointerLeave={onRelatedPointerLeave}
+                        onLostPointerCapture={endRelatedDrag}
+                        onClickCapture={onRelatedClickCapture}
+                      >
                         {related.map((r) => (
                           <RelatedCard
                             key={r.id}
