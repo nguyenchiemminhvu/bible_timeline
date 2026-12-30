@@ -22,8 +22,9 @@ import {
   ZOOM_MIN,
   type Layout,
 } from '@/lib/layout';
-import { clamp, formatYearNumber } from '@/lib/format';
+import { clamp } from '@/lib/format';
 import { makeBooksById, makeErasById } from '@/lib/filters';
+import { interpolate, useUi } from '@/lib/i18n';
 import { EventCard } from './EventCard';
 import { StackCard } from './StackCard';
 import { EraBandView, InterludeView, SpanRibbonView } from './TimelineDecor';
@@ -58,10 +59,10 @@ interface TimelineViewportProps {
   onOpenSearch: () => void;
 }
 
-function statusLabel(primary: string, secondary: string): string {
-  if (secondary === 'TCN') return `${primary} TCN`;
-  if (secondary === 'SCN') return `${primary} SCN`;
-  return 'Trước thời gian';
+function statusLabel(primary: string, secondary: string, ui: ReturnType<typeof useUi>): string {
+  if (secondary === ui.bc) return `${primary} ${ui.bc}`;
+  if (secondary === ui.ad) return `${primary} ${ui.ad}`;
+  return ui.beforeTime;
 }
 
 export default function TimelineViewport(props: TimelineViewportProps) {
@@ -84,6 +85,7 @@ export default function TimelineViewport(props: TimelineViewportProps) {
     onClearFilters,
     onOpenSearch,
   } = props;
+  const ui = useUi();
 
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ vw: 0, vh: 0 });
@@ -106,8 +108,9 @@ export default function TimelineViewport(props: TimelineViewportProps) {
         expandAll,
         expanded,
         collapsed,
+        ui,
       }),
-    [events, eras, zoom, compact, viewport.vw, expandAll, expanded, collapsed],
+    [events, eras, zoom, compact, viewport.vw, expandAll, expanded, collapsed, ui],
   );
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
@@ -435,7 +438,7 @@ export default function TimelineViewport(props: TimelineViewportProps) {
         ref={scrollerRef}
         tabIndex={0}
         role="region"
-        aria-label="Dòng thời gian Kinh Thánh"
+        aria-label={ui.timelineRegionAria}
         className={`timeline-scroller absolute inset-0 overflow-auto outline-none ${dragging ? 'is-dragging' : ''}`}
         onScroll={onScroll}
         onPointerDown={onPointerDown}
@@ -510,10 +513,10 @@ export default function TimelineViewport(props: TimelineViewportProps) {
                   type="button"
                   className="collapse-pill"
                   onClick={() => onToggleBand(p.bandKey, true)}
-                  aria-label={`Thu gọn ${p.count} sự kiện cùng năm`}
+                  aria-label={interpolate(ui.collapsePillAria, { count: p.count })}
                 >
                   <ChevronsDown size={11} strokeWidth={2.2} />
-                  Thu gọn {p.count} sự kiện
+                  {interpolate(ui.collapsePill, { count: p.count })}
                 </button>
               </div>
             ))}
@@ -543,21 +546,20 @@ export default function TimelineViewport(props: TimelineViewportProps) {
               <Flourish width={150} />
             </div>
             <h2 className="mt-3 font-display text-[2rem] font-semibold leading-tight text-ink">
-              Không tìm thấy sự kiện
+              {ui.emptyTitle}
             </h2>
             <p className="mt-2 font-serif text-[14.5px] leading-relaxed text-ink-soft">
-              Không có sự kiện nào khớp với bộ lọc hiện tại. Hãy thử bỏ bớt điều kiện, hoặc tìm kiếm theo tên
-              sách, nhân vật hay mốc thời gian.
+              {ui.emptyText}
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
               {filterActive && (
                 <button type="button" className="btn-primary" onClick={onClearFilters}>
-                  Xóa bộ lọc
+                  {ui.clearFilters}
                 </button>
               )}
               <button type="button" className="btn-ghost" onClick={onOpenSearch}>
                 <Search size={14} />
-                Tìm kiếm Kinh Thánh
+                {ui.searchScripture}
               </button>
             </div>
           </div>
@@ -579,11 +581,11 @@ export default function TimelineViewport(props: TimelineViewportProps) {
                 </span>
                 <span className="hidden text-ink-faint sm:inline">·</span>
                 <span className="tabular-nums font-semibold text-ink">
-                  {statusLabel(currentTick.primary, currentTick.secondary)}
+                  {statusLabel(currentTick.primary, currentTick.secondary, ui)}
                 </span>
                 <span className="hidden text-ink-faint md:inline">·</span>
                 <span className="hidden tabular-nums text-ink-soft md:inline">
-                  {events.length}/{totalCount} sự kiện
+                  {interpolate(ui.eventProgress, { shown: events.length, total: totalCount })}
                 </span>
               </>
             )}
@@ -591,10 +593,10 @@ export default function TimelineViewport(props: TimelineViewportProps) {
           {showHint && (
             <span className="hidden lg:inline-flex">
               <div className="hint-toast !py-1.5">
-                <span>Kéo ngang để xem các nhánh song song</span>
+                <span>{ui.hintDrag}</span>
                 <span className="text-ink-faint">·</span>
                 <span>
-                  <kbd className="kbd">Ctrl</kbd> + cuộn để thu phóng
+                  <kbd className="kbd">Ctrl</kbd> + {ui.hintZoom}
                 </span>
               </div>
             </span>
@@ -613,8 +615,8 @@ export default function TimelineViewport(props: TimelineViewportProps) {
                 const el = scrollerRef.current;
                 if (el) smoothScrollTo(el, 0, el.scrollLeft, prefersReducedRef.current ? 0 : 560);
               }}
-              aria-label="Lên đầu dòng thời gian"
-              title="Lên đầu dòng thời gian"
+              aria-label={ui.backToTop}
+              title={ui.backToTop}
             >
               <ArrowUp size={17} strokeWidth={2} />
             </button>
@@ -625,7 +627,7 @@ export default function TimelineViewport(props: TimelineViewportProps) {
               className="flex h-9 w-9 items-center justify-center text-ink-soft transition-colors hover:text-gold-bright disabled:opacity-35"
               onClick={() => zoomByStep(0.15)}
               disabled={zoom >= ZOOM_MAX}
-              aria-label="Phóng to dòng thời gian"
+              aria-label={ui.zoomInTimelineAria}
             >
               <Plus size={15} strokeWidth={2.2} />
             </button>
@@ -633,7 +635,7 @@ export default function TimelineViewport(props: TimelineViewportProps) {
               type="button"
               className="h-7 w-9 border-y border-line text-[9.5px] font-semibold tabular-nums text-ink-faint transition-colors hover:text-gold-bright"
               onClick={resetZoom}
-              aria-label="Đặt lại mức thu phóng"
+              aria-label={ui.zoomResetAria}
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -642,7 +644,7 @@ export default function TimelineViewport(props: TimelineViewportProps) {
               className="flex h-9 w-9 items-center justify-center text-ink-soft transition-colors hover:text-gold-bright disabled:opacity-35"
               onClick={() => zoomByStep(-0.15)}
               disabled={zoom <= ZOOM_MIN}
-              aria-label="Thu nhỏ dòng thời gian"
+              aria-label={ui.zoomOutTimelineAria}
             >
               <Minus size={15} strokeWidth={2.2} />
             </button>

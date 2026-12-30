@@ -3,8 +3,9 @@
 import { memo } from 'react';
 import { ChevronRight, Layers } from 'lucide-react';
 import type { TimelineEvent } from '@/lib/types';
-import { formatYearNumber } from '@/lib/format';
+import { formatEventYear } from '@/lib/format';
 import { testamentLabel } from '@/lib/filters';
+import { interpolate, useUi } from '@/lib/i18n';
 import { eraStyle } from './Ornaments';
 
 interface StackCardProps {
@@ -16,12 +17,10 @@ interface StackCardProps {
 }
 
 function StackCardInner({ events, height, width, highlighted, onExpand }: StackCardProps) {
+  const ui = useUi();
   const first = events[0];
   const count = events.length;
-  const dateLabel =
-    first.year === null
-      ? 'Trước thời gian'
-      : `${first.before ? 'Trước ' : ''}${formatYearNumber(first.year)}`;
+  const dateLabel = formatEventYear({ ...first, endYear: null }, ui);
   // Compact (mobile) cards leave room for two titles plus the “more” line;
   // taller desktop cards can list all three titles for a 3-event group.
   const compact = height < 140;
@@ -34,14 +33,15 @@ function StackCardInner({ events, height, width, highlighted, onExpand }: StackC
       onClick={onExpand}
       className={`stack-card group flex h-full flex-col justify-between pb-2.5 pt-2.5 ${highlighted ? 'is-highlighted' : ''}`}
       style={{ ...eraStyle(first.era), height, width }}
-      aria-label={`${count} sự kiện cùng năm ${dateLabel}. Nhấn để mở rộng nhóm.`}
-      title={`${count} sự kiện cùng thời — nhấn để mở rộng`}
+      aria-label={interpolate(ui.stackAria, { count, date: dateLabel })}
+      title={interpolate(ui.stackTitle, { count })}
     >
       <span className="flex items-center justify-between gap-2 pl-[17px] pr-1">
         <span className="testament-tag min-w-0">
           <Layers size={11} strokeWidth={2} className="shrink-0 text-[color:var(--era-color)]" />
           <span className="truncate">
-            {count} sự kiện<span className="hidden sm:inline"> · {testamentLabel(first)}</span>
+            {interpolate(ui.stackCount, { count })}
+            <span className="hidden sm:inline"> · {testamentLabel(first, ui)}</span>
           </span>
         </span>
         <span className="year-pill">{dateLabel}</span>
@@ -55,14 +55,16 @@ function StackCardInner({ events, height, width, highlighted, onExpand }: StackC
             </span>
           ))}
           {rest > 0 && (
-            <span className="text-[10.5px] font-medium text-ink-faint">+ {rest} sự kiện khác cùng năm</span>
+            <span className="text-[10.5px] font-medium text-ink-faint">
+              {interpolate(ui.stackMore, { rest })}
+            </span>
           )}
         </span>
       </span>
       <span className="flex items-center justify-between gap-2 pl-[17px] pr-1.5">
         <span className="stack-expand-hint">
           <Layers size={11} strokeWidth={2} />
-          Mở rộng nhóm
+          {ui.stackExpand}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="stack-dots" aria-hidden="true">

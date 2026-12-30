@@ -2,8 +2,16 @@
 
 import { Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { BookMeta, FilterState, ReaderState, TimelineData, TimelineEvent } from '@/lib/types';
+import type {
+  BookMeta,
+  FilterState,
+  ReaderState,
+  TimelineData,
+  TimelineEvent,
+  TranslationsCatalog,
+} from '@/lib/types';
 import { filterEvents, isFilterActive } from '@/lib/filters';
+import { formatNumber, interpolate, TranslationProvider } from '@/lib/i18n';
 import { STACK_MIN } from '@/lib/layout';
 import SiteHeader from './SiteHeader';
 import Toolbar from './Toolbar';
@@ -13,13 +21,26 @@ import SearchPalette from './SearchPalette';
 import AboutDialog from './AboutDialog';
 
 const EMPTY_FILTER: FilterState = { testament: 'ALL', bookId: null, query: '' };
+const TRANSLATION_STORAGE_KEY = 'ktb-translation';
 
 function bandKeyOf(ev: TimelineEvent): string {
   return ev.prologue || ev.year === null ? 'p' : String(ev.year);
 }
 
-export default function AppShell({ data }: { data: TimelineData }) {
-  const { eras, books, events } = data;
+interface AppShellProps {
+  initialData: TimelineData;
+  catalog: TranslationsCatalog;
+}
+
+export default function AppShell({ initialData, catalog }: AppShellProps) {
+  const [data, setData] = useState<TimelineData>(initialData);
+  const timelineCacheRef = useRef<Map<string, TimelineData>>(new Map([[initialData.meta.id, initialData]]));
+  const activeIdRef = useRef(initialData.meta.id);
+  const requestSeqRef = useRef(0);
+  const [switching, setSwitching] = useState(false);
+
+  const { eras, books, events, meta } = data;
+  const ui = meta.ui;
 
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [filter, setFilter] = useState<FilterState>(EMPTY_FILTER);
@@ -54,8 +75,85 @@ export default function AppShell({ data }: { data: TimelineData }) {
     });
   }, []);
 
+  /* ---------------- translation switching ---------------- */
+  const switchTranslation = useCallback(
+    (id: string, opts?: { persist?: boolean }) => {
+      const entry = catalog.translations.find((t) => t.id === id);
+      if (!entry) return;
+      if (opts?.persist !== false) {
+        try {
+          localStorage.setItem(TRANSLATION_STORAGE_KEY, id);
+        } catch {
+          /* ignore */
+        }
+      }
+      if (id === activeIdRef.current) {
+        // Cancel any pending switch to another translation.
+        requestSeqRef.current += 1;
+        setSwitching(false);
+        return;
+      }
+      requestSeqRef.current += 1;
+      const seq = requestSeqRef.current;
+      const cached = timelineCacheRef.current.get(id);
+      if (cached) {
+        activeIdRef.current = id;
+        setData(cached);
+        setSwitching(false);
+        // Keyword filters are language-specific; structural filters/scroll stay.
+        setFilter((prev) => (prev.query ? { ...prev, query: '' } : prev));
+        return;
+      }
+      setSwitching(true);
+      fetch(entry.timeline)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json() as Promise<TimelineData>;
+        })
+        .then((next) => {
+          timelineCacheRef.current.set(id, next);
+          if (requestSeqRef.current !== seq) return;
+          activeIdRef.current = id;
+          setData(next);
+          setSwitching(false);
+          setFilter((prev) => (prev.query ? { ...prev, query: '' } : prev));
+        })
+        .catch(() => {
+          if (requestSeqRef.current === seq) setSwitching(false);
+        });
+    },
+    [catalog],
+  );
+
+  // Restore the saved translation after hydration (default translation is pre-rendered).
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(TRANSLATION_STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+    if (saved && saved !== activeIdRef.current) switchTranslation(saved, { persist: false });
+  }, [switchTranslation]);
+
+  // Keep the document language, title and description in sync with the active translation.
+  useEffect(() => {
+    document.documentElement.lang = meta.language;
+    document.title = meta.pageTitle;
+    let desc = document.querySelector('meta[name="description"]');
+    if (!desc) {
+      desc = document.createElement('meta');
+      desc.setAttribute('name', 'description');
+      document.head.appendChild(desc);
+    }
+    desc.setAttribute('content', meta.pageDescription);
+  }, [meta.language, meta.pageTitle, meta.pageDescription]);
+
   /* ---------------- derived data ---------------- */
-  const filtered = useMemo(() => filterEvents(events, books, eras, filter), [events, books, eras, filter]);
+  const filtered = useMemo(
+    () => filterEvents(events, books, eras, filter, ui),
+    [events, books, eras, filter, ui],
+  );
   const filterActive = isFilterActive(filter);
   const filteredIdsRef = useRef<Set<string>>(new Set());
   filteredIdsRef.current = useMemo(() => new Set(filtered.map((e) => e.id)), [filtered]);
@@ -240,105 +338,118 @@ export default function AppShell({ data }: { data: TimelineData }) {
   const hasOverlay = !!reader || searchOpen || aboutOpen;
 
   return (
-    <div className="app-canvas relative flex h-dvh flex-col overflow-hidden">
-      <div className="grain-overlay" aria-hidden="true" />
-      <div className="vignette-overlay" aria-hidden="true" />
+    <TranslationProvider meta={meta}>
+      <div className="app-canvas relative flex h-dvh flex-col overflow-hidden">
+        <div className="grain-overlay" aria-hidden="true" />
+        <div className="vignette-overlay" aria-hidden="true" />
 
-      <SiteHeader
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenAbout={() => setAboutOpen(true)}
-      />
+        <SiteHeader
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onOpenSearch={() => setSearchOpen(true)}
+          onOpenAbout={() => setAboutOpen(true)}
+          catalog={catalog}
+          translationId={meta.id}
+          switching={switching}
+          onTranslationChange={(id) => switchTranslation(id)}
+        />
 
-      <Toolbar
-        testament={filter.testament}
-        onTestament={onTestament}
-        books={books}
-        bookId={filter.bookId}
-        onBook={onBook}
-        zoom={zoom}
-        onZoomChange={setZoom}
-        filterActive={filterActive}
-        onClearFilters={clearFilters}
-        hasStackable={hasStackable}
-        allGroupsExpanded={allGroupsExpanded}
-        onToggleExpandAll={onToggleExpandAll}
-      />
-
-      {filter.query.trim() !== '' && (
-        <div className="relative z-20 flex shrink-0 items-center gap-2 border-b border-line bg-surface-2/80 px-3 py-1.5 backdrop-blur sm:px-5">
-          <Search size={13} strokeWidth={2.2} className="shrink-0 text-gold-bright" />
-          <span className="truncate text-[12px] text-ink-soft">
-            <span className="hidden sm:inline">Lọc theo từ khóa </span>
-            <span className="font-semibold text-ink">“{filter.query.trim()}”</span>
-            <span className="ml-2 tabular-nums text-ink-faint">
-              {filtered.length.toLocaleString('vi-VN')} / {events.length.toLocaleString('vi-VN')} sự kiện
-            </span>
-          </span>
-          <button
-            type="button"
-            className="ml-auto inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-gold-line bg-gold-soft px-2 text-[11px] font-semibold text-gold-bright transition-colors hover:border-gold"
-            onClick={clearQuery}
-            aria-label="Bỏ lọc theo từ khóa"
-          >
-            <X size={11} strokeWidth={2.4} />
-            Bỏ từ khóa
-          </button>
-        </div>
-      )}
-
-      <main className="relative z-10 min-h-0 flex-1">
-        <TimelineViewport
-          events={filtered}
-          totalCount={events.length}
-          eras={eras}
+        <Toolbar
+          testament={filter.testament}
+          onTestament={onTestament}
           books={books}
+          bookId={filter.bookId}
+          onBook={onBook}
           zoom={zoom}
           onZoomChange={setZoom}
-          expandAll={expandAll}
-          expanded={expanded}
-          collapsed={collapsed}
-          onToggleBand={onToggleBand}
-          onSelectEvent={openEvent}
-          highlightId={highlightId}
-          focusRequest={focusRequest}
-          resetNonce={resetNonce}
           filterActive={filterActive}
           onClearFilters={clearFilters}
-          onOpenSearch={() => setSearchOpen(true)}
+          hasStackable={hasStackable}
+          allGroupsExpanded={allGroupsExpanded}
+          onToggleExpandAll={onToggleExpandAll}
         />
-      </main>
 
-      {hasOverlay && <div className="sr-only" aria-live="polite">Hộp thoại đang mở</div>}
+        {filter.query.trim() !== '' && (
+          <div className="relative z-20 flex shrink-0 items-center gap-2 border-b border-line bg-surface-2/80 px-3 py-1.5 backdrop-blur sm:px-5">
+            <Search size={13} strokeWidth={2.2} className="shrink-0 text-gold-bright" />
+            <span className="truncate text-[12px] text-ink-soft">
+              <span className="hidden sm:inline">{ui.filterByKeyword} </span>
+              <span className="font-semibold text-ink">“{filter.query.trim()}”</span>
+              <span className="ml-2 tabular-nums text-ink-faint">
+                {interpolate(ui.filterCount, {
+                  shown: formatNumber(filtered.length, meta.numberLocale),
+                  total: formatNumber(events.length, meta.numberLocale),
+                })}
+              </span>
+            </span>
+            <button
+              type="button"
+              className="ml-auto inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-gold-line bg-gold-soft px-2 text-[11px] font-semibold text-gold-bright transition-colors hover:border-gold"
+              onClick={clearQuery}
+              aria-label={ui.clearKeywordAria}
+            >
+              <X size={11} strokeWidth={2.4} />
+              {ui.clearKeyword}
+            </button>
+          </div>
+        )}
 
-      <ReaderOverlay
-        reader={reader}
-        events={events}
-        books={books}
-        eras={eras}
-        onClose={closeReader}
-        onSelectEvent={openEvent}
-        onSelectVerse={selectVerseChapter}
-      />
+        <main className="relative z-10 min-h-0 flex-1">
+          <TimelineViewport
+            events={filtered}
+            totalCount={events.length}
+            eras={eras}
+            books={books}
+            zoom={zoom}
+            onZoomChange={setZoom}
+            expandAll={expandAll}
+            expanded={expanded}
+            collapsed={collapsed}
+            onToggleBand={onToggleBand}
+            onSelectEvent={openEvent}
+            highlightId={highlightId}
+            focusRequest={focusRequest}
+            resetNonce={resetNonce}
+            filterActive={filterActive}
+            onClearFilters={clearFilters}
+            onOpenSearch={() => setSearchOpen(true)}
+          />
+        </main>
 
-      <SearchPalette
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        events={events}
-        books={books}
-        eras={eras}
-        onPickEvent={openEvent}
-        onPickBook={pickBook}
-        onPickVerse={pickVerse}
-        onFilterTimeline={pickFilter}
-      />
+        {hasOverlay && (
+          <div className="sr-only" aria-live="polite">
+            {ui.dialogOpenLive}
+          </div>
+        )}
 
-      <AboutDialog
-        open={aboutOpen}
-        onClose={() => setAboutOpen(false)}
-        onOpenSearch={openSearchFromAbout}
-      />
-    </div>
+        <ReaderOverlay
+          reader={reader}
+          events={events}
+          books={books}
+          eras={eras}
+          onClose={closeReader}
+          onSelectEvent={openEvent}
+          onSelectVerse={selectVerseChapter}
+        />
+
+        <SearchPalette
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          events={events}
+          books={books}
+          eras={eras}
+          onPickEvent={openEvent}
+          onPickBook={pickBook}
+          onPickVerse={pickVerse}
+          onFilterTimeline={pickFilter}
+        />
+
+        <AboutDialog
+          open={aboutOpen}
+          onClose={() => setAboutOpen(false)}
+          onOpenSearch={openSearchFromAbout}
+        />
+      </div>
+    </TranslationProvider>
   );
 }

@@ -1,12 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { NextRequest } from 'next/server';
-import type { VerseResult } from '@/lib/types';
+import type { TranslationsCatalog, VerseResult } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/** Shape of the generated files in `public/data/books/{1..66}.json`. */
+const DATA_DIR = path.join(process.cwd(), 'public', 'data');
+
+/** Shape of the generated files in `public/data/<id>/books/{1..66}.json`. */
 interface BookFile {
   id: number;
   chapters: { c: number; v: [number, string][] }[];
@@ -20,7 +22,23 @@ interface SearchIndex {
   verses: IndexedVerse[];
 }
 
-let cached: SearchIndex | null = null;
+let catalogCache: { defaultId: string; ids: Set<string> } | null = null;
+const indexCache = new Map<string, SearchIndex>();
+
+function getCatalog(): { defaultId: string; ids: Set<string> } {
+  if (catalogCache) return catalogCache;
+  const fallback = 'vietnamese_traditional_version';
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'translations.json'), 'utf8')) as Partial<TranslationsCatalog>;
+    const ids = new Set((raw.translations ?? []).map((t) => t.id).filter(Boolean));
+    if (!ids.size) ids.add(fallback);
+    const defaultId = raw.default && ids.has(raw.default) ? raw.default : [...ids][0];
+    catalogCache = { defaultId, ids };
+  } catch {
+    catalogCache = { defaultId: fallback, ids: new Set([fallback]) };
+  }
+  return catalogCache;
+}
 
 function foldText(input: string): string {
   return input
@@ -32,13 +50,13 @@ function foldText(input: string): string {
 
 /**
  * Builds the full-text index from the generated book files in
- * `public/data/books/` (verse text there is already normalised by
- * `scripts/build-data.mjs`). The original `vietnamese_traditional_version.json`
- * is only a build-time source for that script and is never read here.
+ * `public/data/<translationId>/books/` (verse text there is already normalised
+ * by `scripts/build-data.mjs`). Raw source Bible JSON is never read here.
  */
-function getIndex(): SearchIndex {
-  if (cached) return cached;
-  const dir = path.join(process.cwd(), 'public', 'data', 'books');
+function getIndex(translationId: string): SearchIndex {
+  const existing = indexCache.get(translationId);
+  if (existing) return existing;
+  const dir = path.join(DATA_DIR, translationId, 'books');
   const files = fs
     .readdirSync(dir)
     .filter((f) => /^\d+\.json$/.test(f))
@@ -54,20 +72,24 @@ function getIndex(): SearchIndex {
       }
     }
   }
-  cached = { verses };
-  return cached;
+  const index = { verses };
+  indexCache.set(translationId, index);
+  return index;
 }
 
 export async function GET(req: NextRequest) {
   const rawQ = (req.nextUrl.searchParams.get('q') ?? '').slice(0, 90).trim();
+  const catalog = getCatalog();
+  const requested = req.nextUrl.searchParams.get('t');
+  const translationId = requested && catalog.ids.has(requested) ? requested : catalog.defaultId;
   if (rawQ.length < 2) {
-    return Response.json({ q: rawQ, total: 0, results: [] satisfies VerseResult[] });
+    return Response.json({ q: rawQ, translation: translationId, total: 0, results: [] satisfies VerseResult[] });
   }
   try {
-    const index = getIndex();
+    const index = getIndex(translationId);
     const folded = foldText(rawQ).replace(/\s+/g, ' ').trim();
     const tokens = [...new Set(folded.split(' ').filter(Boolean))];
-    if (!tokens.length) return Response.json({ q: rawQ, total: 0, results: [] });
+    if (!tokens.length) return Response.json({ q: rawQ, translation: translationId, total: 0, results: [] });
 
     const phraseHits: IndexedVerse[] = [];
     const tokenHits: IndexedVerse[] = [];
@@ -85,9 +107,9 @@ export async function GET(req: NextRequest) {
     }
     const all = [...phraseHits, ...tokenHits];
     const results: VerseResult[] = all.slice(0, 48).map(({ b, c, v, text }) => ({ b, c, v, text }));
-    return Response.json({ q: rawQ, total: all.length, results });
+    return Response.json({ q: rawQ, translation: translationId, total: all.length, results });
   } catch (err) {
     console.error('Search failed', err);
-    return Response.json({ error: 'Không thể tìm kiếm lúc này.' }, { status: 500 });
+    return Response.json({ error: 'search_failed' }, { status: 500 });
   }
 }

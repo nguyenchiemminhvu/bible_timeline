@@ -4,6 +4,7 @@ import type {
   FilterState,
   ReaderChapterRef,
   TimelineEvent,
+  UiStrings,
 } from './types';
 import { fold, formatEventYear } from './format';
 
@@ -15,16 +16,17 @@ export function makeErasById(eras: Era[]): Map<string, Era> {
   return new Map(eras.map((e) => [e.id, e]));
 }
 
-export function testamentLabel(ev: TimelineEvent): string {
-  if (ev.testament === 'OT') return 'Cựu Ước';
-  if (ev.testament === 'NT') return 'Tân Ước';
-  return 'Hai Ước';
+export function testamentLabel(ev: TimelineEvent, ui: UiStrings): string {
+  if (ev.testament === 'OT') return ui.testamentOT;
+  if (ev.testament === 'NT') return ui.testamentNT;
+  return ui.testamentMixed;
 }
 
 export function eventHaystack(
   ev: TimelineEvent,
   booksById: Map<number, BookMeta>,
   erasById: Map<string, Era>,
+  ui: UiStrings,
 ): string {
   const era = erasById.get(ev.era);
   const bookNames = ev.books
@@ -34,8 +36,8 @@ export function eventHaystack(
     })
     .join(' ');
   const yearBits = ev.prologue
-    ? 'trước thời gian vô thủy hằng hữu'
-    : `${ev.year} ${Math.abs(ev.year ?? 0)} ${ev.year !== null && ev.year < 0 ? 'tcn bc' : 'scn ad'} ${
+    ? ''
+    : `${ev.year} ${Math.abs(ev.year ?? 0)} ${ev.year !== null && ev.year < 0 ? 'tcn bc bce' : 'scn ad ce'} ${
         ev.endYear !== null ? Math.abs(ev.endYear) : ''
       }`;
   return fold(
@@ -43,10 +45,11 @@ export function eventHaystack(
       ev.title,
       ev.titleEn,
       ev.refRaw,
-      formatEventYear(ev),
+      formatEventYear(ev, ui),
       era?.name ?? '',
       era?.num ?? '',
-      testamentLabel(ev),
+      testamentLabel(ev, ui),
+      ev.testament === 'OT' ? ui.testamentOTLong : ev.testament === 'NT' ? ui.testamentNTLong : '',
       bookNames,
       yearBits,
     ].join(' | '),
@@ -58,6 +61,7 @@ export function filterEvents(
   books: BookMeta[],
   eras: Era[],
   filter: FilterState,
+  ui: UiStrings,
 ): TimelineEvent[] {
   const booksById = makeBooksById(books);
   const erasById = makeErasById(eras);
@@ -67,7 +71,7 @@ export function filterEvents(
     if (filter.testament === 'NT' && ev.testament === 'OT') return false;
     if (filter.bookId !== null && !ev.books.includes(filter.bookId)) return false;
     if (tokens.length) {
-      const hay = eventHaystack(ev, booksById, erasById);
+      const hay = eventHaystack(ev, booksById, erasById, ui);
       for (const t of tokens) if (!hay.includes(t)) return false;
     }
     return true;
@@ -137,17 +141,23 @@ export interface YearQuery {
   explicit: boolean;
 }
 
-/** Parse queries like "586", "586 TCN", "năm 30 SCN", "ad 64". */
+/** Parse queries like "586", "586 TCN", "năm 30 SCN", "586 BC", "year 30 AD". */
 export function parseYearQuery(q: string): YearQuery | null {
   const t = fold(q).replace(/\s+/g, ' ').trim();
   if (!t) return null;
-  const m = t.match(/^(?:nam\s+)?(\d{1,4})\s*(tcn|bc|scn|ad|sau cong nguyen|truoc cong nguyen)?$/);
+  const m = t.match(
+    /^(?:nam\s+|year\s+)?(\d{1,4})\s*(tcn|bc|bce|scn|ad|ce|sau cong nguyen|truoc cong nguyen|before christ|anno domini)?$/,
+  );
   if (!m) return null;
   const abs = Number(m[1]);
   if (!Number.isFinite(abs)) return null;
   const unit = m[2];
-  if (unit === 'tcn' || unit === 'bc' || unit === 'truoc cong nguyen') return { abs, sign: 'BC', explicit: true };
-  if (unit === 'scn' || unit === 'ad' || unit === 'sau cong nguyen') return { abs, sign: 'AD', explicit: true };
+  if (unit === 'tcn' || unit === 'bc' || unit === 'bce' || unit === 'truoc cong nguyen' || unit === 'before christ') {
+    return { abs, sign: 'BC', explicit: true };
+  }
+  if (unit === 'scn' || unit === 'ad' || unit === 'ce' || unit === 'sau cong nguyen' || unit === 'anno domini') {
+    return { abs, sign: 'AD', explicit: true };
+  }
   return { abs, sign: 'ANY', explicit: false };
 }
 
@@ -179,6 +189,7 @@ export function searchEventsLocally(
   events: TimelineEvent[],
   books: BookMeta[],
   eras: Era[],
+  ui: UiStrings,
   limit = 8,
 ): { hits: LocalEventHit[]; yearQuery: YearQuery | null } {
   const query = fold(q).trim();
@@ -200,7 +211,7 @@ export function searchEventsLocally(
     if (titleEn.includes(query)) score += 25;
     if (ref.includes(query)) score += 20;
     if (tokens.length > 1 || score === 0) {
-      const hay = eventHaystack(ev, booksById, erasById);
+      const hay = eventHaystack(ev, booksById, erasById, ui);
       let ok = true;
       for (const t of tokens) {
         if (!hay.includes(t)) {

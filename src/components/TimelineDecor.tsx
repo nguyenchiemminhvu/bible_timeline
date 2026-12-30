@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import type { Era } from '@/lib/types';
 import type { EraHeaderLayout, InterludeLayout, LayoutItem } from '@/lib/layout';
 import { ERA_H, INTERLUDE_H } from '@/lib/layout';
+import { interpolate, useUi } from '@/lib/i18n';
 import { eraStyle, Flourish } from './Ornaments';
 
 export function EraBandView({
@@ -14,6 +15,7 @@ export function EraBandView({
   innerWidth: number;
 }) {
   const { era } = header;
+  const ui = useUi();
   return (
     <div
       className="era-band"
@@ -30,7 +32,7 @@ export function EraBandView({
         </div>
         <div className="flex min-w-0 flex-col gap-[5px]">
           <div className="flex items-center gap-2.5">
-            <span className="era-kicker">Thời kỳ {era.num}</span>
+            <span className="era-kicker">{interpolate(ui.eraKicker, { num: era.num })}</span>
             <span className="hidden h-px w-7 bg-[var(--era-color)] opacity-60 sm:block" />
             <span className="era-kicker !tracking-[0.14em]" style={{ color: 'var(--ink-faint)' }}>
               {era.rangeLabel}
@@ -51,6 +53,7 @@ export function InterludeView({
   interlude: InterludeLayout;
   innerWidth: number;
 }) {
+  const ui = useUi();
   return (
     <div
       className="interlude"
@@ -62,12 +65,11 @@ export function InterludeView({
           <Flourish width={132} className="text-gold shrink-0" />
         </div>
         <div className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold-bright">
-          Khoảng lặng giữa hai Ước
+          {ui.interludeKicker}
         </div>
-        <div className="interlude-title">Giữa hai Ước</div>
+        <div className="interlude-title">{ui.interludeTitle}</div>
         <div className="interlude-sub">
-          Gần {interlude.years} năm im lặng — từ tiếng cuối của Ma-la-chi đến tiếng kêu của Giăng Báp-tít trong
-          đồng vắng.
+          {interpolate(ui.interludeSub, { years: interlude.years })}
         </div>
         <div className="interlude-line">
           <Flourish width={132} className="text-gold shrink-0 rotate-180" />

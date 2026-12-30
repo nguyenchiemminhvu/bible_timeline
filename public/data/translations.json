@@ -1,0 +1,44 @@
+{
+  "default": "vietnamese_traditional_version",
+  "structureHash": "a1081fbb92e2914808e917c6b01cba092ffb4719658f88bd225c2d1ed7477f55",
+  "translations": [
+    {
+      "id": "vietnamese_traditional_version",
+      "language": "vi",
+      "languageName": "Tiếng Việt",
+      "translationName": "Bản Truyền thống 1926",
+      "shortName": "1926",
+      "numberLocale": "vi-VN",
+      "timeline": "/data/vietnamese_traditional_version/timeline.json",
+      "booksBase": "/data/vietnamese_traditional_version/books/",
+      "stats": {
+        "books": 66,
+        "chapters": 1189,
+        "verses": 31102,
+        "events": 584,
+        "eras": 9,
+        "oldTestamentBooks": 39,
+        "newTestamentBooks": 27
+      }
+    },
+    {
+      "id": "modern_king_james_version",
+      "language": "en",
+      "languageName": "English",
+      "translationName": "Modern King James Version",
+      "shortName": "MKJV",
+      "numberLocale": "en-US",
+      "timeline": "/data/modern_king_james_version/timeline.json",
+      "booksBase": "/data/modern_king_james_version/books/",
+      "stats": {
+        "books": 66,
+        "chapters": 1189,
+        "verses": 31102,
+        "events": 584,
+        "eras": 9,
+        "oldTestamentBooks": 39,
+        "newTestamentBooks": 27
+      }
+    }
+  ]
+}

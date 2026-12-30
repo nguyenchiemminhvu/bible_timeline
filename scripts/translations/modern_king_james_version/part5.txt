@@ -1,0 +1,110 @@
+474|Birth of John the Baptist
+475|Augustus Taxes the Roman Empire
+476|Birth of Jesus
+477|Visit of the Magi
+478|Escape to Egypt
+479|Slaughter of Infants
+480|Return to Nazareth
+481|The Boy Jesus at the Temple
+482|John the Baptist Prepares the Way
+483|The Baptism of Jesus
+484|Temptation of Jesus
+485|Jesus Calls his First Disciples
+486|Wedding at Cana
+487|Jesus Teaches Nicodemus
+488|Jesus Testifies to the Samaritan Woman
+489|Sermon on the Mount
+490|Instructions on Prayer
+491|Jesus Ministers in Galilee
+492|The Pool of Bethesda
+493|Jesus Lord of the Sabbath
+494|Jesus Answers John's Disciples
+495|Jesus Speaks Many Parables
+496|Jesus Heals a Demoniac
+497|Jesus Heals a Paralytic
+498|Jesus Sends out His Twelve Apostles
+499|John the Baptist Beheaded
+500|Jesus Feeds the 5,000
+501|Teachings on Clean and Unclean
+502|Peter's Confession of Christ
+503|The Transfiguration
+504|Greatest and Least in the Kingdom
+505|Jesus Sends out the Seventy-two
+506|Jesus Teaches at the Feast of Tabernacles
+507|The Woman Caught in Adultery
+508|Jesus Affirms He is the Son of God
+509|The Shepherd and His Flock
+510|Jesus Speaks More Parables
+511|Jesus Cleanses the Ten Lepers
+512|Jesus Raises Lazarus
+513|Final Journey to Jerusalem
+514|The Triumphal Entry
+515|Closing Ministry in Jerusalem
+516|Thursday Before Passover
+517|Jesus Comforts His Disciples
+518|Jesus the True Vine
+519|Jesus Promises the Holy Spirit
+520|Jesus' Intercessory prayers
+521|Jesus' Betrayal, Trial, Crucifixion
+522|Jesus' Resurrection
+523|The Ascension
+524|Matthias Chosen by Lot
+525|The Holy Spirit Comes at Pentecost
+526|Peter Heals and Preaches
+527|Peter and John Arrested and Released;
+528|Believers Share All
+529|Deaths of Ananias and Sapphira
+530|Apostles Preach and Heal
+531|Stephen's Speech, Stoning and Death
+532|Saul Persecutes the Church
+533|Philip in Samaria
+534|Simon the Sorcerer
+535|Philip and the Ethiopian
+536|Saul's Conversion
+537|Peter Preaches to the Gentiles
+538|Barnabas Sent to Antioch
+539|Peter Led from Prison by the Angel
+540|Herod Agrippa Dies
+541|James Writes his Letter
+542|Paul's First Missionary Journey
+543|Paul preaches in Pisidian Antioch
+544|Paul and Barnabas in Iconium
+545|Paul and Barnabas in Lystra and Derbe
+546|Paul and Barnabas Return to Syrian Antioch
+547|Return to Syrian Antioch
+548|The Council at Jerusalem
+549|Paul's Second Missionary Journey
+550|Paul in Philippi
+551|Paul in Thessalonica, Berea, Athens
+552|Paul in Corinth
+553|Paul Writes to the Thessalonians
+554|Paul Writes again to the Thessalonians
+555|Paul in Ephesus
+556|Paul Writes to the Corinthians
+557|Paul Writes to the Galatians
+558|Paul in Macedonia and Greece
+559|Paul Writes to the Romans
+560|Paul Writes again to the Corinthians
+561|Paul Returns to Jerusalem
+562|Paul imprisoned in Caesarea
+563|Paul Before Festus
+564|Paul Before Agrippa
+565|Paul Sails for Rome
+566|The Shipwreck
+567|Paul Ashore at Malta
+568|Paul Preaches at Rome
+569|Paul Writes to the Ephesians
+570|Paul Writes to the Philippians
+571|Paul Writes to the Colossians
+572|Paul Writes to Philemon
+573|Paul Writes to Timothy
+574|Peter Writes his First Letter
+575|Paul Writes to Titus
+576|Paul Writes Again to Timothy
+577|Peter Writes his Second Letter
+578|Letter to the Hebrews
+579|Jude Writes his Letter
+580|John Writes his First Letter
+581|John Writes his Second Letter
+582|John Writes his Third Letter
+583|John's Revelation on Patmos

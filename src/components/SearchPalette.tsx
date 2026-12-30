@@ -20,6 +20,8 @@ import {
 } from '@/lib/filters';
 import { fold, formatEventYear, highlightRanges, shortRefs } from '@/lib/format';
 import { makeBooksById } from '@/lib/filters';
+import { formatNumber, interpolate, useMeta } from '@/lib/i18n';
+import type { UiStrings } from '@/lib/types';
 import { eraStyle } from './Ornaments';
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -48,8 +50,6 @@ interface VerseState {
   total: number;
 }
 
-const SUGGESTIONS = ['Phao-lô', 'Sáng-thế Ký', '586 TCN', '30 SCN', 'Ba-by-lôn', 'Giăng Báp-tít', 'Thi-thiên'];
-
 function HighlightedText({ text, tokens }: { text: string; tokens: string[] }) {
   const ranges = useMemo(() => highlightRanges(text, tokens), [text, tokens]);
   if (!ranges.length) return <>{text}</>;
@@ -64,11 +64,30 @@ function HighlightedText({ text, tokens }: { text: string; tokens: string[] }) {
   return <>{out}</>;
 }
 
-function yearGroupHint(yq: YearQuery | null): string | null {
+function yearGroupHint(yq: YearQuery | null, ui: UiStrings): string | null {
   if (!yq) return null;
-  if (yq.sign === 'BC') return `Năm ${yq.abs} TCN`;
-  if (yq.sign === 'AD') return `Năm ${yq.abs} SCN`;
-  return `Năm ${yq.abs} TCN / SCN`;
+  if (yq.sign === 'BC') return interpolate(ui.searchYearBC, { year: yq.abs });
+  if (yq.sign === 'AD') return interpolate(ui.searchYearAD, { year: yq.abs });
+  return interpolate(ui.searchYearBoth, { year: yq.abs });
+}
+
+function renderIntro(template: string, values: Record<string, string>): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  const re = /\{(\w+)\}/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(template))) {
+    if (m.index > last) nodes.push(template.slice(last, m.index));
+    const key = m[1];
+    nodes.push(
+      <strong key={`${m.index}-${key}`} className="font-semibold not-italic text-ink">
+        {values[key] ?? m[0]}
+      </strong>,
+    );
+    last = m.index + m[0].length;
+  }
+  if (last < template.length) nodes.push(template.slice(last));
+  return nodes;
 }
 
 export default function SearchPalette({
@@ -82,6 +101,9 @@ export default function SearchPalette({
   onPickVerse,
   onFilterTimeline,
 }: SearchPaletteProps) {
+  const meta = useMeta();
+  const ui = meta.ui;
+  const locale = meta.numberLocale;
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [verse, setVerse] = useState<VerseState>({ status: 'idle', results: [], total: 0 });
@@ -116,8 +138,8 @@ export default function SearchPalette({
   const tokens = useMemo(() => fold(trimmed).split(/\s+/).filter(Boolean), [trimmed]);
 
   const { hits: eventHits, yearQuery } = useMemo(
-    () => searchEventsLocally(query, events, books, eras, 6),
-    [query, events, books, eras],
+    () => searchEventsLocally(query, events, books, eras, ui, 6),
+    [query, events, books, eras, ui],
   );
   const bookHits = useMemo(() => searchBooksLocally(query, books, 3), [query, books]);
 
@@ -131,7 +153,9 @@ export default function SearchPalette({
     const ctrl = new AbortController();
     setVerse((prev) => ({ status: 'loading', results: prev.results.length ? prev.results : [], total: prev.total }));
     const t = window.setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, { signal: ctrl.signal })
+      fetch(`/api/search?q=${encodeURIComponent(trimmed)}&t=${encodeURIComponent(meta.id)}`, {
+        signal: ctrl.signal,
+      })
         .then((res) => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json() as Promise<{ total: number; results: VerseResult[] }>;
@@ -148,7 +172,7 @@ export default function SearchPalette({
       window.clearTimeout(t);
       ctrl.abort();
     };
-  }, [trimmed, open]);
+  }, [trimmed, open, meta.id]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -170,8 +194,8 @@ export default function SearchPalette({
     if (eventItems.length) {
       groups.push({
         key: 'events',
-        label: 'Sự kiện & thời gian',
-        hint: yearGroupHint(yearQuery),
+        label: ui.searchGroupEvents,
+        hint: yearGroupHint(yearQuery, ui),
         icon: <Sparkles size={12} />,
         items: eventItems,
       });
@@ -180,7 +204,7 @@ export default function SearchPalette({
     if (bookItems.length) {
       groups.push({
         key: 'books',
-        label: 'Sách Kinh Thánh',
+        label: ui.searchGroupBooks,
         icon: <BookMarked size={12} />,
         items: bookItems,
       });
@@ -188,7 +212,7 @@ export default function SearchPalette({
     if (showFilter) {
       groups.push({
         key: 'filter',
-        label: 'Hành động',
+        label: ui.searchGroupActions,
         icon: <Filter size={12} />,
         items: [{ kind: 'filter', id: 'filter', q: trimmed }],
       });
@@ -201,12 +225,12 @@ export default function SearchPalette({
       }));
       groups.push({
         key: 'verses',
-        label: 'Toàn văn Kinh Thánh',
+        label: ui.searchGroupVerses,
         hint:
           verse.status === 'done'
-            ? `${verse.total.toLocaleString('vi-VN')} câu`
+            ? interpolate(ui.countVerses, { count: formatNumber(verse.total, locale) })
             : verse.status === 'loading'
-              ? 'đang tra cứu…'
+              ? ui.searchSearchingHint
               : null,
         icon: <Search size={12} />,
         items: verseItems,
@@ -260,7 +284,7 @@ export default function SearchPalette({
           className="fixed inset-0 z-[80] flex items-start justify-center px-3 pt-[8vh] sm:pt-[10vh]"
           role="dialog"
           aria-modal="true"
-          aria-label="Tìm kiếm Kinh Thánh"
+          aria-label={ui.searchScripture}
         >
           <motion.div
             className="reader-backdrop"
@@ -282,9 +306,9 @@ export default function SearchPalette({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={onInputKeyDown}
-                placeholder="Tìm sự kiện, sách, nhân vật, câu Kinh Thánh…"
+                placeholder={ui.searchPlaceholder}
                 className="palette-input"
-                aria-label="Từ khóa tìm kiếm"
+                aria-label={ui.searchInputAria}
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
@@ -298,7 +322,7 @@ export default function SearchPalette({
                     setQuery('');
                     inputRef.current?.focus();
                   }}
-                  aria-label="Xóa từ khóa"
+                  aria-label={ui.searchClearAria}
                 >
                   <X size={13} strokeWidth={2.2} />
                 </button>
@@ -314,10 +338,10 @@ export default function SearchPalette({
                 <div className="px-2 py-3 sm:px-3">
                   <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
                     <History size={12} />
-                    Gợi ý tìm kiếm
+                    {ui.searchSuggestionsTitle}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {SUGGESTIONS.map((s) => (
+                    {meta.searchSuggestions.map((s) => (
                       <button
                         key={s}
                         type="button"
@@ -333,22 +357,31 @@ export default function SearchPalette({
                   </div>
                   <div className="mt-5 rounded-xl border border-line-soft bg-surface-2/50 p-4">
                     <p className="font-serif text-[14px] italic leading-relaxed text-ink-soft">
-                      Gõ từ khóa bất kỳ để tìm đồng thời trong <strong className="font-semibold not-italic text-ink">584 sự kiện</strong> của
-                      niên biểu và <strong className="font-semibold not-italic text-ink">toàn bộ 31.102 câu</strong> Kinh Thánh — không phân
-                      biệt dấu tiếng Việt.
+                      {renderIntro(ui.searchIntro, {
+                        events: interpolate(ui.countEvents, {
+                          count: formatNumber(meta.stats.events, locale),
+                        }),
+                        verses: interpolate(ui.searchIntroVerses, {
+                          count: formatNumber(meta.stats.verses, locale),
+                        }),
+                      })}
                     </p>
                     <ul className="mt-3 grid gap-1.5 text-[12px] text-ink-soft sm:grid-cols-2">
                       <li>
-                        <span className="font-semibold text-gold-bright">Năm:</span> 586 TCN, 30 SCN, 1445 TCN…
+                        <span className="font-semibold text-gold-bright">{ui.searchTipYearLabel}</span>{' '}
+                        {ui.searchTipYearText}
                       </li>
                       <li>
-                        <span className="font-semibold text-gold-bright">Sách:</span> Sáng-thế Ký, Thi-thiên, Công-vụ…
+                        <span className="font-semibold text-gold-bright">{ui.searchTipBookLabel}</span>{' '}
+                        {ui.searchTipBookText}
                       </li>
                       <li>
-                        <span className="font-semibold text-gold-bright">Nhân vật:</span> Phao-lô, Môi-se, Đa-vít…
+                        <span className="font-semibold text-gold-bright">{ui.searchTipPersonLabel}</span>{' '}
+                        {ui.searchTipPersonText}
                       </li>
                       <li>
-                        <span className="font-semibold text-gold-bright">Cụm từ:</span> “sự sáng”, “nước hằng sống”…
+                        <span className="font-semibold text-gold-bright">{ui.searchTipPhraseLabel}</span>{' '}
+                        {ui.searchTipPhraseText}
                       </li>
                     </ul>
                   </div>
@@ -368,17 +401,17 @@ export default function SearchPalette({
                       {group.key === 'verses' && verse.status === 'loading' && group.items.length === 0 && (
                         <div className="flex items-center gap-2.5 px-3 py-3 text-[12.5px] text-ink-faint">
                           <LoaderCircle size={15} className="animate-spin text-gold-bright" />
-                          Đang tra cứu trong 31.102 câu Kinh Thánh…
+                          {interpolate(ui.searchLoadingText, {
+                            verses: formatNumber(meta.stats.verses, locale),
+                          })}
                         </div>
                       )}
                       {group.key === 'verses' && verse.status === 'error' && (
-                        <div className="px-3 py-3 text-[12.5px] text-wine">
-                          Không thể tra cứu toàn văn lúc này. Vui lòng thử lại.
-                        </div>
+                        <div className="px-3 py-3 text-[12.5px] text-wine">{ui.searchLoadError}</div>
                       )}
                       {group.key === 'verses' && trimmed.length < 2 && (
                         <div className="px-3 py-2 text-[12.5px] text-ink-faint">
-                          Nhập thêm ký tự để tìm trong toàn bộ Kinh Thánh.
+                          {ui.searchNeedMoreVerse}
                         </div>
                       )}
 
@@ -406,7 +439,7 @@ export default function SearchPalette({
                               <span className="min-w-0 flex-1">
                                 <span className="palette-item-title block">{ev.title}</span>
                                 <span className="palette-item-sub mt-0.5 block">
-                                  {formatEventYear(ev)} · {shortRefs(ev, booksById)}
+                                  {formatEventYear(ev, ui)} · {shortRefs(ev, booksById, ui)}
                                 </span>
                               </span>
                               <ChevronRight size={15} className="mt-1.5 shrink-0 text-ink-faint" />
@@ -433,8 +466,11 @@ export default function SearchPalette({
                               <span className="min-w-0 flex-1">
                                 <span className="palette-item-title block">{b.name}</span>
                                 <span className="palette-item-sub mt-0.5 block">
-                                  {b.testament === 'OT' ? 'Cựu Ước' : 'Tân Ước'} · {b.chapters} chương ·{' '}
-                                  {b.verses.toLocaleString('vi-VN')} câu — lọc dòng thời gian theo sách này
+                                  {interpolate(ui.searchBookSub, {
+                                    testament: b.testament === 'OT' ? ui.testamentOTLong : ui.testamentNTLong,
+                                    chapters: formatNumber(b.chapters, locale),
+                                    verses: formatNumber(b.verses, locale),
+                                  })}
                                 </span>
                               </span>
                               <ChevronRight size={15} className="mt-1.5 shrink-0 text-ink-faint" />
@@ -459,11 +495,9 @@ export default function SearchPalette({
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className="palette-item-title block">
-                                  Lọc dòng thời gian theo “{item.q}”
+                                  {interpolate(ui.searchFilterTitle, { query: item.q })}
                                 </span>
-                                <span className="palette-item-sub mt-0.5 block">
-                                  Hiển thị mọi sự kiện khớp từ khóa trên dòng thời gian
-                                </span>
+                                <span className="palette-item-sub mt-0.5 block">{ui.searchFilterSub}</span>
                               </span>
                               <ChevronRight size={15} className="mt-1.5 shrink-0 text-ink-faint" />
                             </button>
@@ -490,7 +524,7 @@ export default function SearchPalette({
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block text-[11.5px] font-semibold text-gold-bright">
-                                {bm?.name ?? `Sách ${v.b}`} {v.c}:{v.v}
+                                {bm?.name ?? interpolate(ui.bookFallback, { n: v.b })} {v.c}:{v.v}
                               </span>
                               <span className="palette-verse-text mt-0.5">
                                 <HighlightedText text={v.text} tokens={verseTokens} />
@@ -505,8 +539,10 @@ export default function SearchPalette({
                         verse.total > group.items.length &&
                         group.items.length > 0 && (
                           <p className="px-3 pb-1 pt-2 text-[11.5px] text-ink-faint">
-                            Đang hiển thị {group.items.length} / {verse.total.toLocaleString('vi-VN')} câu — gõ thêm
-                            để thu hẹp kết quả.
+                            {interpolate(ui.searchShowing, {
+                              shown: formatNumber(group.items.length, locale),
+                              total: formatNumber(verse.total, locale),
+                            })}
                           </p>
                         )}
                     </div>
@@ -516,16 +552,15 @@ export default function SearchPalette({
                     (verse.status === 'done' || verse.status === 'error') &&
                     groups.find((g) => g.key === 'verses')?.items.length === 0 && (
                       <div className="px-4 py-8 text-center">
-                        <p className="font-display text-2xl font-semibold text-ink">Không tìm thấy kết quả</p>
+                        <p className="font-display text-2xl font-semibold text-ink">{ui.searchNoResults}</p>
                         <p className="mx-auto mt-1.5 max-w-sm font-serif text-[13.5px] italic leading-relaxed text-ink-soft">
-                          Không có sự kiện, sách hay câu Kinh Thánh nào khớp với “{trimmed}”. Hãy thử từ khóa ngắn
-                          hơn hoặc không dấu.
+                          {interpolate(ui.searchNoResultsText, { query: trimmed })}
                         </p>
                       </div>
                     )}
                   {trimmed.length === 1 && hasAnyLocal === false && (
                     <p className="px-4 py-6 text-center font-serif text-[13.5px] italic text-ink-faint">
-                      Nhập thêm ký tự để tìm kiếm…
+                      {ui.searchNeedMore}
                     </p>
                   )}
                 </>
@@ -536,16 +571,19 @@ export default function SearchPalette({
               <span className="hidden items-center gap-1.5 sm:flex">
                 <kbd className="kbd">↑</kbd>
                 <kbd className="kbd">↓</kbd>
-                chọn
+                {ui.searchKeyNav}
               </span>
               <span className="hidden items-center gap-1.5 sm:flex">
                 <kbd className="kbd">↵</kbd>
-                mở
+                {ui.searchKeyOpen}
               </span>
               <span className="ml-auto flex items-center gap-1.5">
-                <span>Bản Truyền thống 1926</span>
-                <span>·</span>
-                <span>584 sự kiện</span>
+                <span>
+                  {interpolate(ui.searchFooter, {
+                    translationName: meta.translationName,
+                    events: formatNumber(meta.stats.events, locale),
+                  })}
+                </span>
               </span>
             </div>
           </motion.div>

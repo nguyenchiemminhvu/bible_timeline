@@ -1,0 +1,110 @@
+474|Giăng Báp-tít ra đời
+475|Sê-sa Au-gút-tơ ra chiếu chỉ kiểm dân
+476|Chúa Giê-xu giáng sinh
+477|Các thầy bác sĩ từ phương Đông đến thăm
+478|Trốn sang Ê-díp-tô
+479|Các con trẻ tại Bết-lê-hem bị tàn sát
+480|Trở về Na-xa-rét
+481|Cậu bé Giê-xu tại Đền thờ
+482|Giăng Báp-tít dọn đường
+483|Chúa Giê-xu chịu báp-têm
+484|Chúa Giê-xu chịu thử thách
+485|Chúa Giê-xu gọi các môn đồ đầu tiên
+486|Tiệc cưới tại Ca-na
+487|Chúa Giê-xu dạy Ni-cô-đem
+488|Chúa Giê-xu làm chứng cho người đàn bà Sa-ma-ri
+489|Bài Giảng trên núi
+490|Lời dạy về sự cầu nguyện
+491|Chúa Giê-xu thi hành chức vụ tại Ga-li-lê
+492|Ao Bê-tết-đa
+493|Chúa Giê-xu là Chúa ngày Sa-bát
+494|Chúa Giê-xu trả lời các môn đồ của Giăng
+495|Chúa Giê-xu kể nhiều thí dụ
+496|Chúa Giê-xu chữa lành người bị quỷ ám
+497|Chúa Giê-xu chữa lành người bại
+498|Chúa Giê-xu sai mười hai sứ đồ đi
+499|Giăng Báp-tít bị chém đầu
+500|Chúa Giê-xu hóa bánh cho năm ngàn người ăn
+501|Sự dạy dỗ về thanh sạch và ô uế
+502|Phi-e-rơ xưng nhận Đấng Christ
+503|Sự hóa hình
+504|Lớn nhất và nhỏ nhất trong Nước Trời
+505|Chúa Giê-xu sai bảy mươi hai môn đồ đi
+506|Chúa Giê-xu dạy dỗ tại Lễ Lều Tạm
+507|Người đàn bà ngoại tình
+508|Chúa Giê-xu khẳng định Ngài là Con Đức Chúa Trời
+509|Người Chăn và bầy chiên
+510|Chúa Giê-xu kể thêm các thí dụ
+511|Chúa Giê-xu chữa lành mười người phong
+512|Chúa Giê-xu làm La-xa-rơ sống lại
+513|Hành trình cuối cùng lên Giê-ru-sa-lem
+514|Chúa Giê-xu vào thành Giê-ru-sa-lem cách khải hoàn
+515|Chức vụ cuối cùng tại Giê-ru-sa-lem
+516|Thứ Năm trước Lễ Vượt Qua
+517|Chúa Giê-xu an ủi các môn đồ
+518|Chúa Giê-xu là Cây Nho Thật
+519|Chúa Giê-xu hứa ban Đức Thánh Linh
+520|Lời cầu thay của Chúa Giê-xu
+521|Chúa Giê-xu bị phản bội, xét xử và đóng đinh
+522|Chúa Giê-xu sống lại
+523|Chúa Giê-xu thăng thiên
+524|Ma-thia được chọn bằng cách bắt thăm
+525|Đức Thánh Linh giáng xuống vào Lễ Ngũ Tuần
+526|Phi-e-rơ chữa lành và rao giảng
+527|Phi-e-rơ và Giăng bị bắt và được thả
+528|Các tín hữu chia sẻ mọi sự
+529|A-na-nia và Sa-phi-ra qua đời
+530|Các sứ đồ rao giảng và chữa lành
+531|Ê-tiên giảng luận và bị ném đá
+532|Sau-lơ bắt bớ Hội Thánh
+533|Phi-líp tại Sa-ma-ri
+534|Si-môn, thầy pháp sư
+535|Phi-líp và viên hoạn quan Ê-thi-ô-bi
+536|Sau-lơ trở lại
+537|Phi-e-rơ giảng Tin Lành cho người ngoại
+538|Ba-na-ba được sai đến An-ti-ốt
+539|Thiên sứ giải cứu Phi-e-rơ khỏi tù
+540|Vua Hê-rốt qua đời
+541|Gia-cơ viết thư
+542|Hành trình truyền giáo thứ nhất của Phao-lô
+543|Phao-lô giảng tại An-ti-ốt xứ Bi-si-đi
+544|Phao-lô và Ba-na-ba tại Y-cô-ni
+545|Phao-lô và Ba-na-ba tại Lút-trơ và Đẹt-bơ
+546|Phao-lô và Ba-na-ba trở về An-ti-ốt xứ Sy-ri
+547|Trở về An-ti-ốt xứ Sy-ri
+548|Công đồng tại Giê-ru-sa-lem
+549|Hành trình truyền giáo thứ hai của Phao-lô
+550|Phao-lô tại Phi-líp
+551|Phao-lô tại Tê-sa-lô-ni-ca, Bê-rê và A-thên
+552|Phao-lô tại Cô-rinh-tô
+553|Phao-lô viết thư cho Hội Thánh Tê-sa-lô-ni-ca
+554|Phao-lô viết thư lần nữa cho Hội Thánh Tê-sa-lô-ni-ca
+555|Phao-lô tại Ê-phê-sô
+556|Phao-lô viết thư cho Hội Thánh Cô-rinh-tô
+557|Phao-lô viết thư cho Hội Thánh Ga-la-ti
+558|Phao-lô tại Ma-xê-đoan và Hy Lạp
+559|Phao-lô viết thư cho Hội Thánh Rô-ma
+560|Phao-lô viết thư lần nữa cho Hội Thánh Cô-rinh-tô
+561|Phao-lô trở về Giê-ru-sa-lem
+562|Phao-lô bị giam tại Sê-sa-rê
+563|Phao-lô trước mặt Phê-tu
+564|Phao-lô trước mặt Vua Aïc-ríp-ba
+565|Phao-lô lên đường sang Rô-ma
+566|Con tàu gặp bão và chìm
+567|Phao-lô lên bờ tại đảo Man-tơ
+568|Phao-lô rao giảng tại Rô-ma
+569|Phao-lô viết thư cho Hội Thánh Ê-phê-sô
+570|Phao-lô viết thư cho Hội Thánh Phi-líp
+571|Phao-lô viết thư cho Hội Thánh Cô-lô-se
+572|Phao-lô viết thư cho Phi-lê-môn
+573|Phao-lô viết thư cho Ti-mô-thê
+574|Phi-e-rơ viết thư thứ nhất
+575|Phao-lô viết thư cho Tít
+576|Phao-lô viết thư lần nữa cho Ti-mô-thê
+577|Phi-e-rơ viết thư thứ hai
+578|Thư gửi người Hê-bơ-rơ
+579|Giu-đe viết thư
+580|Giăng viết thư thứ nhất
+581|Giăng viết thư thứ hai
+582|Giăng viết thư thứ ba
+583|Khải huyền của Giăng tại đảo Bát-mô

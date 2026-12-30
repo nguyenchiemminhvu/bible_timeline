@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Cormorant_Garamond, Source_Serif_4, Be_Vietnam_Pro } from 'next/font/google';
+import { loadCatalog, loadDefaultTimeline } from '@/lib/server-data';
 import './globals.css';
 
 const cormorant = Cormorant_Garamond({
@@ -26,12 +27,19 @@ const beVietnam = Be_Vietnam_Pro({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  title: 'Thánh Kinh Niên Biểu — Lịch sử cứu rỗi',
-  description:
-    'Đọc trọn bộ Kinh Thánh tiếng Việt (66 sách, 1.189 chương, 31.102 câu) theo dòng thời gian tương tác: các sự kiện và phân đoạn Kinh Thánh chồng lấp được trình bày song song, kéo ngang, thu phóng và tra cứu.',
-  applicationName: 'Thánh Kinh Niên Biểu',
-};
+function buildMetadata(): Metadata {
+  const catalog = loadCatalog();
+  const meta = loadDefaultTimeline(catalog).meta;
+  return {
+    title: meta.pageTitle,
+    description: meta.pageDescription,
+    applicationName: meta.title,
+  };
+}
+
+const siteMetadata = buildMetadata();
+
+export const metadata: Metadata = siteMetadata;
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -45,9 +53,10 @@ export const viewport: Viewport = {
 const themeScript = `(function(){try{var t=localStorage.getItem('ktb-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const meta = loadDefaultTimeline(loadCatalog()).meta;
   return (
     <html
-      lang="vi"
+      lang={meta.language}
       suppressHydrationWarning
       className={`${cormorant.variable} ${sourceSerif.variable} ${beVietnam.variable}`}
     >

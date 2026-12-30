@@ -1,21 +1,22 @@
 import type { BookData } from './types';
 
-const cache = new Map<number, Promise<BookData>>();
+const cache = new Map<string, Promise<BookData>>();
 
-/** Lazily fetch and cache one book of the Bible (content never changes). */
-export function loadBook(id: number): Promise<BookData> {
-  let pending = cache.get(id);
+/** Lazily fetch and cache one book of the Bible for a given translation. */
+export function loadBook(translationId: string, id: number): Promise<BookData> {
+  const key = `${translationId}:${id}`;
+  let pending = cache.get(key);
   if (!pending) {
-    pending = fetch(`/data/books/${id}.json`)
+    pending = fetch(`/data/${encodeURIComponent(translationId)}/books/${id}.json`)
       .then((res) => {
-        if (!res.ok) throw new Error(`Không tải được sách (${res.status})`);
+        if (!res.ok) throw new Error(`Failed to load book (${res.status})`);
         return res.json() as Promise<BookData>;
       })
       .catch((err) => {
-        cache.delete(id);
+        cache.delete(key);
         throw err;
       });
-    cache.set(id, pending);
+    cache.set(key, pending);
   }
   return pending;
 }

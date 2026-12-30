@@ -1,0 +1,522 @@
+{
+  "id": "modern_king_james_version",
+  "language": "en",
+  "languageName": "English",
+  "translationName": "Modern King James Version",
+  "shortName": "MKJV",
+  "numberLocale": "en-US",
+  "sourceFile": "modern_king_james_version.json",
+  "sourceTimeline": "biblehub.com/timeline (estimated)",
+  "title": "Bible Timeline",
+  "pageTitle": "Bible Timeline — Salvation History",
+  "pageDescription": "Read the complete Modern King James Version (66 books, 1,189 chapters, 31,102 verses) on an interactive timeline: overlapping events and Scripture passages are presented side by side, with horizontal drag, zoom and search.",
+  "default": false,
+  "books": [
+    [
+      "Genesis",
+      "Genesis"
+    ],
+    [
+      "Exodus",
+      "Exodus"
+    ],
+    [
+      "Leviticus",
+      "Leviticus"
+    ],
+    [
+      "Numbers",
+      "Numbers"
+    ],
+    [
+      "Deuteronomy",
+      "Deuteronomy"
+    ],
+    [
+      "Joshua",
+      "Joshua"
+    ],
+    [
+      "Judges",
+      "Judges"
+    ],
+    [
+      "Ruth",
+      "Ruth"
+    ],
+    [
+      "I Samuel",
+      "1 Samuel"
+    ],
+    [
+      "II Samuel",
+      "2 Samuel"
+    ],
+    [
+      "I Kings",
+      "1 Kings"
+    ],
+    [
+      "II Kings",
+      "2 Kings"
+    ],
+    [
+      "I Chronicles",
+      "1 Chronicles"
+    ],
+    [
+      "II Chronicles",
+      "2 Chronicles"
+    ],
+    [
+      "Ezra",
+      "Ezra"
+    ],
+    [
+      "Nehemiah",
+      "Nehemiah"
+    ],
+    [
+      "Esther",
+      "Esther"
+    ],
+    [
+      "Job",
+      "Job"
+    ],
+    [
+      "Psalms",
+      "Psalms"
+    ],
+    [
+      "Proverbs",
+      "Proverbs"
+    ],
+    [
+      "Ecclesiastes",
+      "Ecclesiastes"
+    ],
+    [
+      "Song of Solomon",
+      "Song of Solomon"
+    ],
+    [
+      "Isaiah",
+      "Isaiah"
+    ],
+    [
+      "Jeremiah",
+      "Jeremiah"
+    ],
+    [
+      "Lamentations",
+      "Lamentations"
+    ],
+    [
+      "Ezekiel",
+      "Ezekiel"
+    ],
+    [
+      "Daniel",
+      "Daniel"
+    ],
+    [
+      "Hosea",
+      "Hosea"
+    ],
+    [
+      "Joel",
+      "Joel"
+    ],
+    [
+      "Amos",
+      "Amos"
+    ],
+    [
+      "Obadiah",
+      "Obadiah"
+    ],
+    [
+      "Jonah",
+      "Jonah"
+    ],
+    [
+      "Micah",
+      "Micah"
+    ],
+    [
+      "Nahum",
+      "Nahum"
+    ],
+    [
+      "Habakkuk",
+      "Habakkuk"
+    ],
+    [
+      "Zephaniah",
+      "Zephaniah"
+    ],
+    [
+      "Haggai",
+      "Haggai"
+    ],
+    [
+      "Zechariah",
+      "Zechariah"
+    ],
+    [
+      "Malachi",
+      "Malachi"
+    ],
+    [
+      "Matthew",
+      "Matthew"
+    ],
+    [
+      "Mark",
+      "Mark"
+    ],
+    [
+      "Luke",
+      "Luke"
+    ],
+    [
+      "John",
+      "John"
+    ],
+    [
+      "Acts",
+      "Acts"
+    ],
+    [
+      "Romans",
+      "Romans"
+    ],
+    [
+      "I Corinthians",
+      "1 Corinthians"
+    ],
+    [
+      "II Corinthians",
+      "2 Corinthians"
+    ],
+    [
+      "Galatians",
+      "Galatians"
+    ],
+    [
+      "Ephesians",
+      "Ephesians"
+    ],
+    [
+      "Philippians",
+      "Philippians"
+    ],
+    [
+      "Colossians",
+      "Colossians"
+    ],
+    [
+      "I Thessalonians",
+      "1 Thessalonians"
+    ],
+    [
+      "II Thessalonians",
+      "2 Thessalonians"
+    ],
+    [
+      "I Timothy",
+      "1 Timothy"
+    ],
+    [
+      "II Timothy",
+      "2 Timothy"
+    ],
+    [
+      "Titus",
+      "Titus"
+    ],
+    [
+      "Philemon",
+      "Philemon"
+    ],
+    [
+      "Hebrews",
+      "Hebrews"
+    ],
+    [
+      "James",
+      "James"
+    ],
+    [
+      "I Peter",
+      "1 Peter"
+    ],
+    [
+      "II Peter",
+      "2 Peter"
+    ],
+    [
+      "I John",
+      "1 John"
+    ],
+    [
+      "II John",
+      "2 John"
+    ],
+    [
+      "III John",
+      "3 John"
+    ],
+    [
+      "Jude",
+      "Jude"
+    ],
+    [
+      "Revelation of John",
+      "Revelation"
+    ]
+  ],
+  "eras": [
+    {
+      "id": "primordial",
+      "name": "Primordial",
+      "subtitle": "Creation, the Fall, the Flood & the Tower of Babel",
+      "rangeLabel": "Before 2091 BC",
+      "num": "I"
+    },
+    {
+      "id": "patriarchs",
+      "name": "The Patriarchs",
+      "subtitle": "Abraham, Isaac, Jacob and Joseph",
+      "rangeLabel": "2091 – 1806 BC",
+      "num": "II"
+    },
+    {
+      "id": "exodus",
+      "name": "Exodus & Wilderness",
+      "subtitle": "Moses, the Sinai Covenant and the 40-year journey",
+      "rangeLabel": "1806 – 1407 BC",
+      "num": "III"
+    },
+    {
+      "id": "conquest",
+      "name": "Entering the Promised Land & the Judges",
+      "subtitle": "Joshua, the judges and the dawn of the monarchy",
+      "rangeLabel": "1406 – 1043 BC",
+      "num": "IV"
+    },
+    {
+      "id": "united",
+      "name": "The United Kingdom",
+      "subtitle": "Saul, David and Solomon",
+      "rangeLabel": "1043 – 931 BC",
+      "num": "V"
+    },
+    {
+      "id": "divided",
+      "name": "The Divided Kingdom",
+      "subtitle": "Kings of Israel and Judah; the prophets",
+      "rangeLabel": "931 – 586 BC",
+      "num": "VI"
+    },
+    {
+      "id": "exile",
+      "name": "Exile & Return",
+      "subtitle": "Daniel, Ezekiel, Ezra, Nehemiah and Esther",
+      "rangeLabel": "586 – 430 BC",
+      "num": "VII"
+    },
+    {
+      "id": "jesus",
+      "name": "Jesus & the Gospel",
+      "subtitle": "The Nativity, ministry, death and resurrection",
+      "rangeLabel": "6 BC – 30 AD",
+      "num": "VIII"
+    },
+    {
+      "id": "church",
+      "name": "The Early Church",
+      "subtitle": "Acts, the Epistles and Revelation",
+      "rangeLabel": "30 – 95 AD",
+      "num": "IX"
+    }
+  ],
+  "searchSuggestions": [
+    "Paul",
+    "Genesis",
+    "586 BC",
+    "30 AD",
+    "Babylon",
+    "John the Baptist",
+    "Psalms"
+  ],
+  "ui": {
+    "brandTitle": "Bible Timeline",
+    "brandLead": "Bible",
+    "brandAccent": "Timeline",
+    "brandSubtitle": "Salvation History",
+    "aboutAria": "About {brand}",
+    "aboutKicker": "About & how to use",
+    "aboutCloseAria": "Close the about dialog",
+    "aboutIntro": "The timeline takes you from Genesis to Revelation.",
+    "aboutTipsTitle": "How to explore",
+    "aboutQuote": "“Your word is a lamp to my feet, and a light to my path.” — Psalm 119:105",
+    "tip1Title": "Scroll & drag sideways",
+    "tip1Text": "The timeline flows from top to bottom. Click and drag horizontally (grab) to explore parallel event branches from the same period.",
+    "tip2Title": "Zoom",
+    "tip2Text": "Ctrl + mouse wheel (or pinch on a trackpad) changes the density; use the − / + buttons in the toolbar.",
+    "tip3Title": "Open the scroll",
+    "tip3Text": "Click an event card to open the “scroll” and read all the referenced chapters, along with overlapping events from the same period.",
+    "tip4Title": "Expand groups",
+    "tip4Text": "Stacked “N events” cards gather events from the same year. Click to spread them out into separate horizontal branches.",
+    "tip5Title": "Full-text search",
+    "tip5Text": "Press Ctrl / ⌘ + K (or “/”) to search by keyword, book, person or year (e.g. 586 BC, 30 AD) across the whole Bible.",
+    "tip6Title": "Two materials",
+    "tip6Text": "Switch between “light parchment” and “dark manuscript” in the top-right corner; your choice is remembered for next time.",
+    "searchTriggerLong": "Search events, books, Bible verses…",
+    "searchTriggerShort": "Search…",
+    "searchOpenAria": "Open search (Ctrl or Command + K)",
+    "searchScripture": "Search the Bible",
+    "aboutButtonAria": "About and instructions",
+    "aboutButtonTitle": "About & how to use",
+    "themeToLightAria": "Switch to the light parchment theme",
+    "themeToDarkAria": "Switch to the dark manuscript theme",
+    "themeLightTitle": "Light theme",
+    "themeDarkTitle": "Dark theme",
+    "translationSelectAria": "Choose Bible translation",
+    "filterByKeyword": "Filtered by keyword",
+    "filterCount": "{shown} / {total} events",
+    "clearKeyword": "Clear keyword",
+    "clearKeywordAria": "Clear the keyword filter",
+    "dialogOpenLive": "Dialog open",
+    "testamentAll": "All",
+    "testamentOT": "OT",
+    "testamentNT": "NT",
+    "testamentFilterAria": "Filter by Bible testament",
+    "bookSelectAria": "Filter by Bible book",
+    "allBooks": "All books",
+    "otGroupLabel": "Old Testament (39 books)",
+    "ntGroupLabel": "New Testament (27 books)",
+    "zoomGroupAria": "Zoom the timeline",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "zoomResetTitle": "Reset to 100%",
+    "zoomLevelAria": "Zoom level {percent} percent. Click to reset.",
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all",
+    "noGroupsToExpand": "No event groups to expand",
+    "collapseShort": "Collapse",
+    "expandShort": "Expand",
+    "clearFilters": "Clear filters",
+    "clearFiltersShort": "Clear filter",
+    "testamentOTLong": "Old Testament",
+    "testamentNTLong": "New Testament",
+    "testamentMixed": "Both",
+    "chapterShort": "{n} ch.",
+    "eventCardAria": "{title} — {year}. Open the Scripture passage.",
+    "timelineRegionAria": "Bible timeline",
+    "yearBC": "{year} BC",
+    "yearAD": "{year} AD",
+    "beforeTime": "Before Time",
+    "beforeYear": "Before {year}",
+    "bc": "BC",
+    "ad": "AD",
+    "collapsePillAria": "Collapse {count} events from the same year",
+    "collapsePill": "Collapse {count} events",
+    "emptyTitle": "No events found",
+    "emptyText": "No events match the current filters. Try removing a condition, or search by book, person or date.",
+    "eventProgress": "{shown}/{total} events",
+    "hintDrag": "Drag sideways to see parallel branches",
+    "hintZoom": "scroll to zoom",
+    "backToTop": "Back to the top of the timeline",
+    "zoomInTimelineAria": "Zoom in the timeline",
+    "zoomResetAria": "Reset the zoom level",
+    "zoomOutTimelineAria": "Zoom out the timeline",
+    "eraKicker": "Era {num}",
+    "interludeKicker": "The silence between the Testaments",
+    "interludeTitle": "Between the Testaments",
+    "interludeSub": "Nearly {years} years of silence — from the last words of Malachi to the cry of John the Baptist in the wilderness.",
+    "ribbonStackTitle": "{count} events · continues to {end}",
+    "stackAria": "{count} events in {date}. Click to expand the group.",
+    "stackTitle": "{count} events from the same period — click to expand",
+    "stackCount": "{count} events",
+    "stackMore": "+ {rest} more events that year",
+    "stackExpand": "Expand group",
+    "readerLoadingBookAria": "Loading the Scripture passage",
+    "loading": "Loading…",
+    "readerCloseAria": "Close the scroll and return to the timeline",
+    "readerBack": "Timeline",
+    "readerClose": "Close",
+    "readerPrevEventAria": "Previous event",
+    "readerNextEventAria": "Next event",
+    "readerPrevEventTitle": "Previous: {title}",
+    "readerNextEventTitle": "Next: {title}",
+    "readerFirstEvent": "This is the first event",
+    "readerLastEvent": "This is the last event",
+    "readerEventKicker": "Era {num} · {name}",
+    "readerVerseKicker": "Scripture Lookup · {translationName}",
+    "readerSpanDuration": "Lasts {years} years",
+    "countVerses": "{count} verses",
+    "countEvents": "{count} events",
+    "readerSectionLabel": "Passages",
+    "readerPrevChapterInEventAria": "Previous chapter in this event",
+    "readerNextChapterInEventAria": "Next chapter in this event",
+    "readerSelectChapterAria": "Choose a chapter",
+    "chapterN": "Chapter {n}",
+    "readerOpenChapterAria": "Open {book} chapter {chapter}",
+    "readerChaptersInEvent": "{count} chapters referenced in this event",
+    "readerPrevChapterAria": "Previous chapter",
+    "readerNextChapterAria": "Next chapter",
+    "readerLoadError": "Unable to load the Scripture passage right now.",
+    "retry": "Try again",
+    "readerRelatedAria": "Related events",
+    "readerRelatedKickerEvent": "Same period",
+    "readerRelatedKickerChapter": "Related events",
+    "readerRelatedTitleEvent": "Overlapping events",
+    "readerRelatedTitleChapter": "Events in this passage",
+    "readerRelatedEmptyEvent": "No other event in the timeline overlaps this event.",
+    "readerRelatedEmptyChapter": "No event in the timeline is linked to this passage yet.",
+    "readerPrevEventLabel": "Previous event",
+    "readerNextEventLabel": "Next event",
+    "readerFooter": "Modern King James Version · complete {books} books · {chapters} chapters · {verses} verses",
+    "readerEndsAt": "ends {year}",
+    "bibleFallback": "Bible",
+    "bookFallback": "Book {n}",
+    "searchPlaceholder": "Search events, books, people, Bible verses…",
+    "searchInputAria": "Search keyword",
+    "searchClearAria": "Clear keyword",
+    "searchSuggestionsTitle": "Search suggestions",
+    "searchIntro": "Type any keyword to search across {events} on the timeline and {verses} of Scripture at once — diacritic-insensitive.",
+    "searchIntroVerses": "all {count} verses",
+    "searchTipYearLabel": "Year:",
+    "searchTipYearText": "586 BC, 30 AD, 1445 BC…",
+    "searchTipBookLabel": "Book:",
+    "searchTipBookText": "Genesis, Psalms, Acts…",
+    "searchTipPersonLabel": "Person:",
+    "searchTipPersonText": "Paul, Moses, David…",
+    "searchTipPhraseLabel": "Phrase:",
+    "searchTipPhraseText": "“the light”, “living water”…",
+    "searchGroupEvents": "Events & dates",
+    "searchGroupBooks": "Bible books",
+    "searchGroupActions": "Action",
+    "searchGroupVerses": "Full-text Bible",
+    "searchYearBC": "Year {year} BC",
+    "searchYearAD": "Year {year} AD",
+    "searchYearBoth": "Year {year} BC / AD",
+    "searchSearchingHint": "searching…",
+    "searchLoadingText": "Searching through {verses} Bible verses…",
+    "searchLoadError": "Full-text search is unavailable right now. Please try again.",
+    "searchNeedMoreVerse": "Type more characters to search the whole Bible.",
+    "searchNeedMore": "Type more characters to search…",
+    "searchNoResults": "No results found",
+    "searchNoResultsText": "No event, book or Bible verse matches “{query}”. Try a shorter keyword or omit diacritics.",
+    "searchBookSub": "{testament} · {chapters} chapters · {verses} verses — filter the timeline by this book",
+    "searchFilterTitle": "Filter the timeline by “{query}”",
+    "searchFilterSub": "Show every event matching the keyword on the timeline",
+    "searchShowing": "Showing {shown} of {total} verses — type more to narrow the results.",
+    "searchFooter": "{translationName} · {events} events",
+    "searchKeyNav": "select",
+    "searchKeyOpen": "open"
+  }
+}

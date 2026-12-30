@@ -1,5 +1,6 @@
-import type { Era, TimelineEvent } from './types';
+import type { Era, TimelineEvent, UiStrings } from './types';
 import { formatSpanEnd, formatYearNumber } from './format';
+import { interpolate } from './i18n';
 
 export const STACK_MIN = 3;
 export const ZOOM_MIN = 0.6;
@@ -36,6 +37,7 @@ export interface LayoutOptions {
   expandAll: boolean;
   expanded: Set<string>;
   collapsed: Set<string>;
+  ui: UiStrings;
 }
 
 export interface RibbonLayout {
@@ -84,6 +86,7 @@ export interface Tick {
   y: number;
   primary: string;
   secondary: string;
+  kind: 'before' | 'bc' | 'ad';
   era: string;
 }
 
@@ -128,10 +131,12 @@ export function stackableBandKeys(bands: Band[]): string[] {
   return bands.filter((b) => b.events.length >= STACK_MIN).map((b) => b.key);
 }
 
-function tickFor(band: Band): { primary: string; secondary: string } {
-  if (band.year === null) return { primary: '∞', secondary: 'Trước thời gian' };
+function tickFor(band: Band, ui: UiStrings): { primary: string; secondary: string; kind: Tick['kind'] } {
+  if (band.year === null) return { primary: '∞', secondary: ui.beforeTime, kind: 'before' };
   const abs = Math.abs(band.year);
-  return band.year < 0 ? { primary: String(abs), secondary: 'TCN' } : { primary: String(abs), secondary: 'SCN' };
+  return band.year < 0
+    ? { primary: String(abs), secondary: ui.bc, kind: 'bc' }
+    : { primary: String(abs), secondary: ui.ad, kind: 'ad' };
 }
 
 /**
@@ -145,6 +150,7 @@ export function computeLayout(
   opts: LayoutOptions,
 ): Layout {
   const dims = getDims(opts.compact);
+  const ui = opts.ui;
   const eraIndexById = new Map(eras.map((e, i) => [e.id, i]));
   const gap = BASE_GAP * opts.zoom;
   const bandMap = new Map<string, Band>();
@@ -200,8 +206,8 @@ export function computeLayout(
       hasContentInEra = true;
     }
     band.top = cursor;
-    const tk = tickFor(band);
-    ticks.push({ key: band.key, y: cursor, primary: tk.primary, secondary: tk.secondary, era: band.era });
+    const tk = tickFor(band, ui);
+    ticks.push({ key: band.key, y: cursor, primary: tk.primary, secondary: tk.secondary, kind: tk.kind, era: band.era });
     prevYear = band.year;
     cursor += dims.cardH + gap;
   }
@@ -275,8 +281,8 @@ export function computeLayout(
               top: top + cardH + 4,
               height: endY - (top + cardH) - 4,
               endY,
-              label: formatSpanEnd(endEv) ?? formatYearNumber(endEv.endYear ?? 0),
-              title: `${count} sự kiện · tiếp diễn đến ${formatSpanEnd(endEv) ?? ''}`.trim(),
+              label: formatSpanEnd(endEv, ui) ?? formatYearNumber(endEv.endYear ?? 0, ui),
+              title: interpolate(ui.ribbonStackTitle, { count, end: formatSpanEnd(endEv, ui) ?? '' }).trim(),
               x: x + 24,
             }
           : null;
@@ -301,7 +307,7 @@ export function computeLayout(
       const lane = place(top, endY);
       const x = rail + lane * colW;
       if (firstX === null || x < firstX) firstX = x;
-      const spanLabel = formatSpanEnd(ev);
+      const spanLabel = formatSpanEnd(ev, ui);
       const ribbon: RibbonLayout | null =
         spanLabel && endY - (top + cardH) >= 10
           ? {

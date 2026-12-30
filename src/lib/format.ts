@@ -1,6 +1,7 @@
-import type { BookMeta, RefPart, TimelineEvent } from './types';
+import type { BookMeta, RefPart, TimelineEvent, UiStrings } from './types';
+import { interpolate } from './i18n';
 
-/** Remove Vietnamese diacritics and lowercase (đ → d). */
+/** Remove diacritics and lowercase (Vietnamese đ → d, Latin accents too). */
 export function fold(input: string): string {
   return input
     .normalize('NFD')
@@ -65,26 +66,30 @@ export function highlightRanges(
   return merged;
 }
 
-/** "586 TCN" / "30 SCN"; fractional years are truncated for display. */
-export function formatYearNumber(y: number): string {
+/** "586 BC" / "30 AD"; fractional years are truncated for display. */
+export function formatYearNumber(y: number, ui: UiStrings): string {
   const abs = Math.trunc(Math.abs(y));
-  return y < 0 ? `${abs} TCN` : `${abs} SCN`;
+  return interpolate(y < 0 ? ui.yearBC : ui.yearAD, { year: abs });
 }
 
 /** Full label for an event (handles prologue, "Before", and spans). */
-export function formatEventYear(ev: Pick<TimelineEvent, 'year' | 'endYear' | 'before' | 'prologue'>): string {
-  if (ev.prologue || ev.year === null) return 'Trước thời gian';
-  const start = ev.before ? `Trước ${Math.trunc(Math.abs(ev.year))} TCN` : formatYearNumber(ev.year);
+export function formatEventYear(
+  ev: Pick<TimelineEvent, 'year' | 'endYear' | 'before' | 'prologue'>,
+  ui: UiStrings,
+): string {
+  if (ev.prologue || ev.year === null) return ui.beforeTime;
+  const yearLabel = formatYearNumber(ev.year, ui);
+  const start = ev.before ? interpolate(ui.beforeYear, { year: yearLabel }) : yearLabel;
   if (ev.endYear !== null && ev.endYear > ev.year) {
-    return `${start} – ${formatYearNumber(ev.endYear)}`;
+    return `${start} – ${formatYearNumber(ev.endYear, ui)}`;
   }
   return start;
 }
 
 /** Label for the end of a span (for ribbons). */
-export function formatSpanEnd(ev: TimelineEvent): string | null {
+export function formatSpanEnd(ev: TimelineEvent, ui: UiStrings): string | null {
   if (ev.prologue || ev.year === null || ev.endYear === null || ev.endYear <= ev.year) return null;
-  return formatYearNumber(ev.endYear);
+  return formatYearNumber(ev.endYear, ui);
 }
 
 /** "1–3, 5, 8–10" */
@@ -107,17 +112,22 @@ export function formatChapterList(chs: number[]): string {
   return parts.join(', ');
 }
 
-/** Short reference summary for cards, e.g. "II Các Vua 15" or "Mat 1 · Mác 1". */
-export function shortRefs(ev: TimelineEvent, booksById: Map<number, BookMeta>): string {
-  return ev.refs.map((r) => formatRefPart(r, booksById, true)).join(' · ');
+/** Short reference summary for cards, e.g. "II Các Vua 15" or "1 Samuel 1 · Mark 1". */
+export function shortRefs(ev: TimelineEvent, booksById: Map<number, BookMeta>, ui: UiStrings): string {
+  return ev.refs.map((r) => formatRefPart(r, booksById, true, ui)).join(' · ');
 }
 
 /** Full book name reference part, e.g. "II Các Vua 15". */
-export function fullRef(part: RefPart, booksById: Map<number, BookMeta>): string {
-  return formatRefPart(part, booksById, false);
+export function fullRef(part: RefPart, booksById: Map<number, BookMeta>, ui: UiStrings): string {
+  return formatRefPart(part, booksById, false, ui);
 }
 
-function formatRefPart(part: RefPart, booksById: Map<number, BookMeta>, short: boolean): string {
+function formatRefPart(
+  part: RefPart,
+  booksById: Map<number, BookMeta>,
+  short: boolean,
+  ui: UiStrings,
+): string {
   const book = booksById.get(part.b);
   const name = short ? book?.short : book?.name;
   const chapters = [...part.chs].sort((a, b) => a - b);
@@ -144,7 +154,7 @@ function formatRefPart(part: RefPart, booksById: Map<number, BookMeta>, short: b
     labels.push(formatChapterList(chapters.slice(i, end)));
     i = end;
   }
-  return `${name ?? `Sách ${part.b}`} ${labels.join(', ')}`;
+  return `${name ?? interpolate(ui.bookFallback, { n: part.b })} ${labels.join(', ')}`;
 }
 
 /** Total number of chapters referenced by an event. */

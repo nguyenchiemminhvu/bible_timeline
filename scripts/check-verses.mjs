@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-const d = JSON.parse(fs.readFileSync('public/data/vietnamese_traditional_version.json', 'utf8').replace(/\u00D0/g, '\u0110'));
+const d = JSON.parse(fs.readFileSync('public/data/vietnamese_traditional_version/vietnamese_traditional_version.json', 'utf8').replace(/\u00D0/g, '\u0110'));
 const get = (b, c, v) => d.books[b - 1].chapters[c - 1]?.verses.find(x => x.verse === v)?.text ?? '(none)';
 const picks = [
   ['Gen 21:31 Beersheba', 1, 21, 31], ['Gen 26:33', 1, 26, 33], ['Gen 39:1 Potiphar', 1, 39, 1], ['Gen 39:20', 1, 39, 20],

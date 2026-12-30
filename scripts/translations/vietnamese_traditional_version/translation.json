@@ -1,0 +1,522 @@
+{
+  "id": "vietnamese_traditional_version",
+  "language": "vi",
+  "languageName": "Tiếng Việt",
+  "translationName": "Bản Truyền thống 1926",
+  "shortName": "1926",
+  "numberLocale": "vi-VN",
+  "sourceFile": "vietnamese_traditional_version.json",
+  "sourceTimeline": "biblehub.com/timeline (ước tính)",
+  "title": "Thánh Kinh Niên Biểu",
+  "pageTitle": "Thánh Kinh Niên Biểu — Lịch sử cứu rỗi",
+  "pageDescription": "Đọc trọn bộ Kinh Thánh tiếng Việt (66 sách, 1.189 chương, 31.102 câu) theo dòng thời gian tương tác: các sự kiện và phân đoạn Kinh Thánh chồng lấp được trình bày song song, kéo ngang, thu phóng và tra cứu.",
+  "default": true,
+  "books": [
+    [
+      "Sáng-thế Ký",
+      "Sáng-thế Ký"
+    ],
+    [
+      "Xuất Ê-díp-tô Ký",
+      "Xuất Ê-díp-tô"
+    ],
+    [
+      "Lê-vi Ký",
+      "Lê-vi"
+    ],
+    [
+      "Dân-số Ký",
+      "Dân-số"
+    ],
+    [
+      "Phục-truyền Luật-lệ Ký",
+      "Phục-truyền"
+    ],
+    [
+      "Giô-suê",
+      "Giô-suê"
+    ],
+    [
+      "Các Quan Xét",
+      "Quan Xét"
+    ],
+    [
+      "Ru-tơ",
+      "Ru-tơ"
+    ],
+    [
+      "I Sa-mu-ên",
+      "I Sa-mu-ên"
+    ],
+    [
+      "II Sa-mu-ên",
+      "II Sa-mu-ên"
+    ],
+    [
+      "I Các Vua",
+      "I Các Vua"
+    ],
+    [
+      "II Các Vua",
+      "II Các Vua"
+    ],
+    [
+      "I Sử-ký",
+      "I Sử-ký"
+    ],
+    [
+      "II Sử-ký",
+      "II Sử-ký"
+    ],
+    [
+      "E-xơ-ra",
+      "E-xơ-ra"
+    ],
+    [
+      "Nê-hê-mi",
+      "Nê-hê-mi"
+    ],
+    [
+      "Ê-xơ-tê",
+      "Ê-xơ-tê"
+    ],
+    [
+      "Gióp",
+      "Gióp"
+    ],
+    [
+      "Thi-thiên",
+      "Thi-thiên"
+    ],
+    [
+      "Châm-ngôn",
+      "Châm-ngôn"
+    ],
+    [
+      "Truyền-đạo",
+      "Truyền-đạo"
+    ],
+    [
+      "Nhã-ca",
+      "Nhã-ca"
+    ],
+    [
+      "Ê-sai",
+      "Ê-sai"
+    ],
+    [
+      "Giê-rê-mi",
+      "Giê-rê-mi"
+    ],
+    [
+      "Ca-thương",
+      "Ca-thương"
+    ],
+    [
+      "Ê-xê-chi-ên",
+      "Ê-xê-chi-ên"
+    ],
+    [
+      "Đa-ni-ên",
+      "Đa-ni-ên"
+    ],
+    [
+      "Ô-sê",
+      "Ô-sê"
+    ],
+    [
+      "Giô-ên",
+      "Giô-ên"
+    ],
+    [
+      "A-mốt",
+      "A-mốt"
+    ],
+    [
+      "Áp-đia",
+      "Áp-đia"
+    ],
+    [
+      "Giô-na",
+      "Giô-na"
+    ],
+    [
+      "Mi-chê",
+      "Mi-chê"
+    ],
+    [
+      "Na-hum",
+      "Na-hum"
+    ],
+    [
+      "Ha-ba-cúc",
+      "Ha-ba-cúc"
+    ],
+    [
+      "Sô-phô-ni",
+      "Sô-phô-ni"
+    ],
+    [
+      "A-ghê",
+      "A-ghê"
+    ],
+    [
+      "Xa-cha-ri",
+      "Xa-cha-ri"
+    ],
+    [
+      "Ma-la-chi",
+      "Ma-la-chi"
+    ],
+    [
+      "Ma-thi-ơ",
+      "Ma-thi-ơ"
+    ],
+    [
+      "Mác",
+      "Mác"
+    ],
+    [
+      "Lu-ca",
+      "Lu-ca"
+    ],
+    [
+      "Giăng",
+      "Giăng"
+    ],
+    [
+      "Công-vụ các Sứ-đồ",
+      "Công-vụ"
+    ],
+    [
+      "Rô-ma",
+      "Rô-ma"
+    ],
+    [
+      "I Cô-rinh-tô",
+      "I Cô-rinh-tô"
+    ],
+    [
+      "II Cô-rinh-tô",
+      "II Cô-rinh-tô"
+    ],
+    [
+      "Ga-la-ti",
+      "Ga-la-ti"
+    ],
+    [
+      "Ê-phê-sô",
+      "Ê-phê-sô"
+    ],
+    [
+      "Phi-líp",
+      "Phi-líp"
+    ],
+    [
+      "Cô-lô-se",
+      "Cô-lô-se"
+    ],
+    [
+      "I Tê-sa-lô-ni-ca",
+      "I Tê-sa-lô-ni-ca"
+    ],
+    [
+      "II Tê-sa-lô-ni-ca",
+      "II Tê-sa-lô-ni-ca"
+    ],
+    [
+      "I Ti-mô-thê",
+      "I Ti-mô-thê"
+    ],
+    [
+      "II Ti-mô-thê",
+      "II Ti-mô-thê"
+    ],
+    [
+      "Tít",
+      "Tít"
+    ],
+    [
+      "Phi-lê-môn",
+      "Phi-lê-môn"
+    ],
+    [
+      "Hê-bơ-rơ",
+      "Hê-bơ-rơ"
+    ],
+    [
+      "Gia-cơ",
+      "Gia-cơ"
+    ],
+    [
+      "I Phi-e-rơ",
+      "I Phi-e-rơ"
+    ],
+    [
+      "II Phi-e-rơ",
+      "II Phi-e-rơ"
+    ],
+    [
+      "I Giăng",
+      "I Giăng"
+    ],
+    [
+      "II Giăng",
+      "II Giăng"
+    ],
+    [
+      "III Giăng",
+      "III Giăng"
+    ],
+    [
+      "Giu-đe",
+      "Giu-đe"
+    ],
+    [
+      "Khải-huyền",
+      "Khải-huyền"
+    ]
+  ],
+  "eras": [
+    {
+      "id": "primordial",
+      "name": "Khởi nguyên",
+      "subtitle": "Sáng tạo, sa ngã, nước lụt & Tháp Ba-bên",
+      "rangeLabel": "Trước 2091 TCN",
+      "num": "I"
+    },
+    {
+      "id": "patriarchs",
+      "name": "Các Tổ phụ",
+      "subtitle": "Áp-ra-ham, Y-sác, Gia-cốp và Giô-sép",
+      "rangeLabel": "2091 – 1806 TCN",
+      "num": "II"
+    },
+    {
+      "id": "exodus",
+      "name": "Xuất Ê-díp-tô & Đồng vắng",
+      "subtitle": "Môi-se, Giao ước tại Si-nai và hành trình 40 năm",
+      "rangeLabel": "1806 – 1407 TCN",
+      "num": "III"
+    },
+    {
+      "id": "conquest",
+      "name": "Tiến vào Đất hứa và Các Quan xét",
+      "subtitle": "Giô-suê, các quan xét và buổi đầu của chế độ quân chủ",
+      "rangeLabel": "1406 – 1043 TCN",
+      "num": "IV"
+    },
+    {
+      "id": "united",
+      "name": "Vương quốc Thống nhất",
+      "subtitle": "Sau-lơ, Đa-vít và Sa-lô-môn",
+      "rangeLabel": "1043 – 931 TCN",
+      "num": "V"
+    },
+    {
+      "id": "divided",
+      "name": "Vương quốc Chia đôi",
+      "subtitle": "Các vua Y-sơ-ra-ên và Giu-đa; các tiên tri",
+      "rangeLabel": "931 – 586 TCN",
+      "num": "VI"
+    },
+    {
+      "id": "exile",
+      "name": "Lưu đày & Hồi hương",
+      "subtitle": "Đa-ni-ên, Ê-xê-chi-ên, E-xơ-ra, Nê-hê-mi và Ê-xơ-tê",
+      "rangeLabel": "586 – 430 TCN",
+      "num": "VII"
+    },
+    {
+      "id": "jesus",
+      "name": "Chúa Giê-xu & Tin Lành",
+      "subtitle": "Giáng sinh, chức vụ, sự chết và sự sống lại",
+      "rangeLabel": "6 TCN – 30 SCN",
+      "num": "VIII"
+    },
+    {
+      "id": "church",
+      "name": "Hội Thánh sơ khai",
+      "subtitle": "Công-vụ các Sứ-đồ, các thư tín và Khải-huyền",
+      "rangeLabel": "30 – 95 SCN",
+      "num": "IX"
+    }
+  ],
+  "searchSuggestions": [
+    "Phao-lô",
+    "Sáng-thế Ký",
+    "586 TCN",
+    "30 SCN",
+    "Ba-by-lôn",
+    "Giăng Báp-tít",
+    "Thi-thiên"
+  ],
+  "ui": {
+    "brandTitle": "Thánh Kinh Niên Biểu",
+    "brandLead": "Thánh Kinh",
+    "brandAccent": "Niên Biểu",
+    "brandSubtitle": "Lịch sử cứu rỗi",
+    "aboutAria": "Giới thiệu {brand}",
+    "aboutKicker": "Giới thiệu & hướng dẫn",
+    "aboutCloseAria": "Đóng phần giới thiệu",
+    "aboutIntro": "Dòng thời gian đưa bạn đi từ Sáng-thế Ký đến Khải-huyền.",
+    "aboutTipsTitle": "Cách khám phá",
+    "aboutQuote": "“Lời Ngài là ngọn đèn cho chân tôi, ánh sáng cho đường lối tôi.” — Thi-thiên 119:105",
+    "tip1Title": "Cuộn dọc & kéo ngang",
+    "tip1Text": "Dòng thời gian chảy từ trên xuống. Giữ chuột và kéo ngang (grab) để xem các nhánh sự kiện song song cùng thời kỳ.",
+    "tip2Title": "Thu phóng",
+    "tip2Text": "Ctrl + cuộn chuột (hoặc pinch trên trackpad) để thay đổi mật độ; dùng nút − / + trên thanh công cụ.",
+    "tip3Title": "Mở cuộn sách",
+    "tip3Text": "Nhấn một thẻ sự kiện để mở “cuộn sách” đọc trọn các chương được nhắc đến, kèm các sự kiện chồng lấp cùng thời.",
+    "tip4Title": "Mở rộng nhóm",
+    "tip4Text": "Các thẻ xếp lớp “N sự kiện” gom những sự kiện cùng năm. Nhấn để trải chúng ra thành các nhánh ngang riêng biệt.",
+    "tip5Title": "Tìm kiếm toàn văn",
+    "tip5Text": "Nhấn Ctrl / ⌘ + K (hoặc “/”) để tìm theo từ khóa, tên sách, nhân vật hay năm (vd: 586 TCN, 30 SCN) trong toàn bộ Kinh Thánh.",
+    "tip6Title": "Hai chất liệu",
+    "tip6Text": "Chuyển giữa “giấy da sáng” và “bản thảo tối” ở góc trên bên phải; lựa chọn được ghi nhớ cho lần sau.",
+    "searchTriggerLong": "Tìm sự kiện, sách, câu Kinh Thánh…",
+    "searchTriggerShort": "Tìm kiếm…",
+    "searchOpenAria": "Mở tìm kiếm (Ctrl hoặc Command + K)",
+    "searchScripture": "Tìm kiếm Kinh Thánh",
+    "aboutButtonAria": "Giới thiệu và hướng dẫn sử dụng",
+    "aboutButtonTitle": "Giới thiệu & hướng dẫn",
+    "themeToLightAria": "Chuyển sang giao diện giấy da sáng",
+    "themeToDarkAria": "Chuyển sang giao diện bản thảo tối",
+    "themeLightTitle": "Giao diện sáng",
+    "themeDarkTitle": "Giao diện tối",
+    "translationSelectAria": "Chọn bản dịch Kinh Thánh",
+    "filterByKeyword": "Lọc theo từ khóa",
+    "filterCount": "{shown} / {total} sự kiện",
+    "clearKeyword": "Bỏ từ khóa",
+    "clearKeywordAria": "Bỏ lọc theo từ khóa",
+    "dialogOpenLive": "Hộp thoại đang mở",
+    "testamentAll": "Tất cả",
+    "testamentOT": "Cựu Ước",
+    "testamentNT": "Tân Ước",
+    "testamentFilterAria": "Lọc theo phần Kinh Thánh",
+    "bookSelectAria": "Lọc theo sách Kinh Thánh",
+    "allBooks": "Tất cả sách",
+    "otGroupLabel": "Cựu Ước (39 sách)",
+    "ntGroupLabel": "Tân Ước (27 sách)",
+    "zoomGroupAria": "Thu phóng dòng thời gian",
+    "zoomOut": "Thu nhỏ",
+    "zoomIn": "Phóng to",
+    "zoomResetTitle": "Đặt lại 100%",
+    "zoomLevelAria": "Mức thu phóng {percent} phần trăm. Nhấn để đặt lại.",
+    "collapseAll": "Thu gọn tất cả",
+    "expandAll": "Mở rộng tất cả",
+    "noGroupsToExpand": "Không có nhóm sự kiện nào để mở rộng",
+    "collapseShort": "Thu gọn",
+    "expandShort": "Mở rộng",
+    "clearFilters": "Xóa bộ lọc",
+    "clearFiltersShort": "Xóa lọc",
+    "testamentOTLong": "Cựu Ước",
+    "testamentNTLong": "Tân Ước",
+    "testamentMixed": "Hai Ước",
+    "chapterShort": "{n} ch.",
+    "eventCardAria": "{title} — {year}. Mở đoạn Kinh Thánh.",
+    "timelineRegionAria": "Dòng thời gian Kinh Thánh",
+    "yearBC": "{year} TCN",
+    "yearAD": "{year} SCN",
+    "beforeTime": "Trước thời gian",
+    "beforeYear": "Trước {year}",
+    "bc": "TCN",
+    "ad": "SCN",
+    "collapsePillAria": "Thu gọn {count} sự kiện cùng năm",
+    "collapsePill": "Thu gọn {count} sự kiện",
+    "emptyTitle": "Không tìm thấy sự kiện",
+    "emptyText": "Không có sự kiện nào khớp với bộ lọc hiện tại. Hãy thử bỏ bớt điều kiện, hoặc tìm kiếm theo tên sách, nhân vật hay mốc thời gian.",
+    "eventProgress": "{shown}/{total} sự kiện",
+    "hintDrag": "Kéo ngang để xem các nhánh song song",
+    "hintZoom": "cuộn để thu phóng",
+    "backToTop": "Lên đầu dòng thời gian",
+    "zoomInTimelineAria": "Phóng to dòng thời gian",
+    "zoomResetAria": "Đặt lại mức thu phóng",
+    "zoomOutTimelineAria": "Thu nhỏ dòng thời gian",
+    "eraKicker": "Thời kỳ {num}",
+    "interludeKicker": "Khoảng lặng giữa hai Ước",
+    "interludeTitle": "Giữa hai Ước",
+    "interludeSub": "Gần {years} năm im lặng — từ tiếng cuối của Ma-la-chi đến tiếng kêu của Giăng Báp-tít trong đồng vắng.",
+    "ribbonStackTitle": "{count} sự kiện · tiếp diễn đến {end}",
+    "stackAria": "{count} sự kiện cùng năm {date}. Nhấn để mở rộng nhóm.",
+    "stackTitle": "{count} sự kiện cùng thời — nhấn để mở rộng",
+    "stackCount": "{count} sự kiện",
+    "stackMore": "+ {rest} sự kiện khác cùng năm",
+    "stackExpand": "Mở rộng nhóm",
+    "readerLoadingBookAria": "Đang tải đoạn Kinh Thánh",
+    "loading": "Đang tải…",
+    "readerCloseAria": "Đóng cuộn sách, trở về dòng thời gian",
+    "readerBack": "Dòng thời gian",
+    "readerClose": "Đóng",
+    "readerPrevEventAria": "Sự kiện trước",
+    "readerNextEventAria": "Sự kiện kế tiếp",
+    "readerPrevEventTitle": "Trước: {title}",
+    "readerNextEventTitle": "Tiếp: {title}",
+    "readerFirstEvent": "Đã ở sự kiện đầu tiên",
+    "readerLastEvent": "Đã ở sự kiện cuối cùng",
+    "readerEventKicker": "Thời kỳ {num} · {name}",
+    "readerVerseKicker": "Tra cứu Kinh Thánh · {translationName}",
+    "readerSpanDuration": "Kéo dài {years} năm",
+    "countVerses": "{count} câu",
+    "countEvents": "{count} sự kiện",
+    "readerSectionLabel": "Phân đoạn",
+    "readerPrevChapterInEventAria": "Chương trước trong sự kiện",
+    "readerNextChapterInEventAria": "Chương kế tiếp trong sự kiện",
+    "readerSelectChapterAria": "Chọn chương",
+    "chapterN": "Chương {n}",
+    "readerOpenChapterAria": "Mở {book} chương {chapter}",
+    "readerChaptersInEvent": "{count} chương được nhắc trong sự kiện này",
+    "readerPrevChapterAria": "Chương trước",
+    "readerNextChapterAria": "Chương kế tiếp",
+    "readerLoadError": "Không thể tải đoạn Kinh Thánh lúc này.",
+    "retry": "Thử lại",
+    "readerRelatedAria": "Sự kiện liên quan",
+    "readerRelatedKickerEvent": "Cùng thời",
+    "readerRelatedKickerChapter": "Sự kiện liên quan",
+    "readerRelatedTitleEvent": "Những sự kiện chồng lấp",
+    "readerRelatedTitleChapter": "Sự kiện trong phân đoạn này",
+    "readerRelatedEmptyEvent": "Không có sự kiện nào khác trùng thời gian với sự kiện này trong niên biểu.",
+    "readerRelatedEmptyChapter": "Chưa có sự kiện nào trong niên biểu được gắn với phân đoạn này.",
+    "readerPrevEventLabel": "Sự kiện trước",
+    "readerNextEventLabel": "Sự kiện kế tiếp",
+    "readerFooter": "Bản Truyền thống (1926) · trọn bộ {books} sách · {chapters} chương · {verses} câu",
+    "readerEndsAt": "kết thúc {year}",
+    "bibleFallback": "Kinh Thánh",
+    "bookFallback": "Sách {n}",
+    "searchPlaceholder": "Tìm sự kiện, sách, nhân vật, câu Kinh Thánh…",
+    "searchInputAria": "Từ khóa tìm kiếm",
+    "searchClearAria": "Xóa từ khóa",
+    "searchSuggestionsTitle": "Gợi ý tìm kiếm",
+    "searchIntro": "Gõ từ khóa bất kỳ để tìm đồng thời trong {events} của niên biểu và {verses} Kinh Thánh — không phân biệt dấu tiếng Việt.",
+    "searchIntroVerses": "toàn bộ {count} câu",
+    "searchTipYearLabel": "Năm:",
+    "searchTipYearText": "586 TCN, 30 SCN, 1445 TCN…",
+    "searchTipBookLabel": "Sách:",
+    "searchTipBookText": "Sáng-thế Ký, Thi-thiên, Công-vụ…",
+    "searchTipPersonLabel": "Nhân vật:",
+    "searchTipPersonText": "Phao-lô, Môi-se, Đa-vít…",
+    "searchTipPhraseLabel": "Cụm từ:",
+    "searchTipPhraseText": "“sự sáng”, “nước hằng sống”…",
+    "searchGroupEvents": "Sự kiện & thời gian",
+    "searchGroupBooks": "Sách Kinh Thánh",
+    "searchGroupActions": "Hành động",
+    "searchGroupVerses": "Toàn văn Kinh Thánh",
+    "searchYearBC": "Năm {year} TCN",
+    "searchYearAD": "Năm {year} SCN",
+    "searchYearBoth": "Năm {year} TCN / SCN",
+    "searchSearchingHint": "đang tra cứu…",
+    "searchLoadingText": "Đang tra cứu trong {verses} câu Kinh Thánh…",
+    "searchLoadError": "Không thể tra cứu toàn văn lúc này. Vui lòng thử lại.",
+    "searchNeedMoreVerse": "Nhập thêm ký tự để tìm trong toàn bộ Kinh Thánh.",
+    "searchNeedMore": "Nhập thêm ký tự để tìm kiếm…",
+    "searchNoResults": "Không tìm thấy kết quả",
+    "searchNoResultsText": "Không có sự kiện, sách hay câu Kinh Thánh nào khớp với “{query}”. Hãy thử từ khóa ngắn hơn hoặc không dấu.",
+    "searchBookSub": "{testament} · {chapters} chương · {verses} câu — lọc dòng thời gian theo sách này",
+    "searchFilterTitle": "Lọc dòng thời gian theo “{query}”",
+    "searchFilterSub": "Hiển thị mọi sự kiện khớp từ khóa trên dòng thời gian",
+    "searchShowing": "Đang hiển thị {shown} / {total} câu — gõ thêm để thu hẹp kết quả.",
+    "searchFooter": "{translationName} · {events} sự kiện",
+    "searchKeyNav": "chọn",
+    "searchKeyOpen": "mở"
+  }
+}

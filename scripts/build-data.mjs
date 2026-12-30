@@ -1,159 +1,40 @@
-// Builds all client/static data for the Bible Timeline app from
-// `public/data/vietnamese_traditional_version.json` (build-time-only source)
-// + the curated timeline (BibleHub-based).
+// Builds all client/static data for the Bible Timeline app from the curated
+// canonical timeline (shared structure) + one source Bible JSON per translation.
+//
+// Layout:
+//   scripts/timeline-source.txt            canonical events (year, titleEn, ref)
+//   scripts/timeline-structure.json        canonical spans + extra events
+//   scripts/translations/<id>/
+//     translation.json                     metadata, book names, eras, UI strings
+//     part*.txt                            event titles: `eventKey|title`
+//     extra.txt                            extra event titles: `x001|title`
+//   public/data/<id>/<source>.json         source of truth (read here only)
+//   public/data/<id>/timeline.json         generated
+//   public/data/<id>/books/<n>.json        generated
+//   public/data/translations.json          generated catalog
+//
 // Run with: node scripts/build-data.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
 const ROOT = process.cwd();
-const OUT_PUBLIC = path.join(ROOT, 'public', 'data');
-const OUT_BOOKS = path.join(OUT_PUBLIC, 'books');
-// Source Bible JSON lives next to the generated data, but is only read here
-// (and by the ad-hoc check-*.mjs scripts) — never by the running app.
-const SOURCE_BIBLE = path.join(OUT_PUBLIC, 'vietnamese_traditional_version.json');
+const PUBLIC_DATA = path.join(ROOT, 'public', 'data');
+const TRANSLATIONS_DIR = path.join(ROOT, 'scripts', 'translations');
+const SOURCE_TIMELINE = path.join(ROOT, 'scripts', 'timeline-source.txt');
+const STRUCTURE_FILE = path.join(ROOT, 'scripts', 'timeline-structure.json');
 
-/* ------------------------------------------------------------------ */
-/* Book metadata (matches Vietnamese Bible 1926 book names in JSON)    */
-/* ------------------------------------------------------------------ */
-const BOOK_META = [
-  ['Sáng-thế Ký', 'Sáng-thế Ký'],
-  ['Xuất Ê-díp-tô Ký', 'Xuất Ê-díp-tô'],
-  ['Lê-vi Ký', 'Lê-vi'],
-  ['Dân-số Ký', 'Dân-số'],
-  ['Phục-truyền Luật-lệ Ký', 'Phục-truyền'],
-  ['Giô-suê', 'Giô-suê'],
-  ['Các Quan Xét', 'Quan Xét'],
-  ['Ru-tơ', 'Ru-tơ'],
-  ['I Sa-mu-ên', 'I Sa-mu-ên'],
-  ['II Sa-mu-ên', 'II Sa-mu-ên'],
-  ['I Các Vua', 'I Các Vua'],
-  ['II Các Vua', 'II Các Vua'],
-  ['I Sử-ký', 'I Sử-ký'],
-  ['II Sử-ký', 'II Sử-ký'],
-  ['E-xơ-ra', 'E-xơ-ra'],
-  ['Nê-hê-mi', 'Nê-hê-mi'],
-  ['Ê-xơ-tê', 'Ê-xơ-tê'],
-  ['Gióp', 'Gióp'],
-  ['Thi-thiên', 'Thi-thiên'],
-  ['Châm-ngôn', 'Châm-ngôn'],
-  ['Truyền-đạo', 'Truyền-đạo'],
-  ['Nhã-ca', 'Nhã-ca'],
-  ['Ê-sai', 'Ê-sai'],
-  ['Giê-rê-mi', 'Giê-rê-mi'],
-  ['Ca-thương', 'Ca-thương'],
-  ['Ê-xê-chi-ên', 'Ê-xê-chi-ên'],
-  ['Đa-ni-ên', 'Đa-ni-ên'],
-  ['Ô-sê', 'Ô-sê'],
-  ['Giô-ên', 'Giô-ên'],
-  ['A-mốt', 'A-mốt'],
-  ['Áp-đia', 'Áp-đia'],
-  ['Giô-na', 'Giô-na'],
-  ['Mi-chê', 'Mi-chê'],
-  ['Na-hum', 'Na-hum'],
-  ['Ha-ba-cúc', 'Ha-ba-cúc'],
-  ['Sô-phô-ni', 'Sô-phô-ni'],
-  ['A-ghê', 'A-ghê'],
-  ['Xa-cha-ri', 'Xa-cha-ri'],
-  ['Ma-la-chi', 'Ma-la-chi'],
-  ['Ma-thi-ơ', 'Ma-thi-ơ'],
-  ['Mác', 'Mác'],
-  ['Lu-ca', 'Lu-ca'],
-  ['Giăng', 'Giăng'],
-  ['Công-vụ các Sứ-đồ', 'Công-vụ'],
-  ['Rô-ma', 'Rô-ma'],
-  ['I Cô-rinh-tô', 'I Cô-rinh-tô'],
-  ['II Cô-rinh-tô', 'II Cô-rinh-tô'],
-  ['Ga-la-ti', 'Ga-la-ti'],
-  ['Ê-phê-sô', 'Ê-phê-sô'],
-  ['Phi-líp', 'Phi-líp'],
-  ['Cô-lô-se', 'Cô-lô-se'],
-  ['I Tê-sa-lô-ni-ca', 'I Tê-sa-lô-ni-ca'],
-  ['II Tê-sa-lô-ni-ca', 'II Tê-sa-lô-ni-ca'],
-  ['I Ti-mô-thê', 'I Ti-mô-thê'],
-  ['II Ti-mô-thê', 'II Ti-mô-thê'],
-  ['Tít', 'Tít'],
-  ['Phi-lê-môn', 'Phi-lê-môn'],
-  ['Hê-bơ-rơ', 'Hê-bơ-rơ'],
-  ['Gia-cơ', 'Gia-cơ'],
-  ['I Phi-e-rơ', 'I Phi-e-rơ'],
-  ['II Phi-e-rơ', 'II Phi-e-rơ'],
-  ['I Giăng', 'I Giăng'],
-  ['II Giăng', 'II Giăng'],
-  ['III Giăng', 'III Giăng'],
-  ['Giu-đe', 'Giu-đe'],
-  ['Khải-huyền', 'Khải-huyền'],
+const ERA_IDS = [
+  'primordial',
+  'patriarchs',
+  'exodus',
+  'conquest',
+  'united',
+  'divided',
+  'exile',
+  'jesus',
+  'church',
 ];
-
-/* ------------------------------------------------------------------ */
-/* Eras (historical periods)                                           */
-/* ------------------------------------------------------------------ */
-const ERAS = [
-  {
-    id: 'primordial',
-    name: 'Khởi nguyên',
-    subtitle: 'Sáng tạo, sa ngã, nước lụt & Tháp Ba-bên',
-    rangeLabel: 'Trước 2091 TCN',
-    num: 'I',
-  },
-  {
-    id: 'patriarchs',
-    name: 'Các Tổ phụ',
-    subtitle: 'Áp-ra-ham, Y-sác, Gia-cốp và Giô-sép',
-    rangeLabel: '2091 – 1806 TCN',
-    num: 'II',
-  },
-  {
-    id: 'exodus',
-    name: 'Xuất Ê-díp-tô & Đồng vắng',
-    subtitle: 'Môi-se, Giao ước tại Si-nai và hành trình 40 năm',
-    rangeLabel: '1806 – 1407 TCN',
-    num: 'III',
-  },
-  {
-    id: 'conquest',
-    name: 'Tiến vào Đất hứa và Các Quan xét',
-    subtitle: 'Giô-suê, các quan xét và buổi đầu của chế độ quân chủ',
-    rangeLabel: '1406 – 1043 TCN',
-    num: 'IV',
-  },
-  {
-    id: 'united',
-    name: 'Vương quốc Thống nhất',
-    subtitle: 'Sau-lơ, Đa-vít và Sa-lô-môn',
-    rangeLabel: '1043 – 931 TCN',
-    num: 'V',
-  },
-  {
-    id: 'divided',
-    name: 'Vương quốc Chia đôi',
-    subtitle: 'Các vua Y-sơ-ra-ên và Giu-đa; các tiên tri',
-    rangeLabel: '931 – 586 TCN',
-    num: 'VI',
-  },
-  {
-    id: 'exile',
-    name: 'Lưu đày & Hồi hương',
-    subtitle: 'Đa-ni-ên, Ê-xê-chi-ên, E-xơ-ra, Nê-hê-mi và Ê-xơ-tê',
-    rangeLabel: '586 – 430 TCN',
-    num: 'VII',
-  },
-  {
-    id: 'jesus',
-    name: 'Chúa Giê-xu & Tin Lành',
-    subtitle: 'Giáng sinh, chức vụ, sự chết và sự sống lại',
-    rangeLabel: '6 TCN – 30 SCN',
-    num: 'VIII',
-  },
-  {
-    id: 'church',
-    name: 'Hội Thánh sơ khai',
-    subtitle: 'Công-vụ các Sứ-đồ, các thư tín và Khải-huyền',
-    rangeLabel: '30 – 95 SCN',
-    num: 'IX',
-  },
-];
-const ERA_IDS = ERAS.map((e) => e.id);
 
 /* ------------------------------------------------------------------ */
 /* English book aliases in the source timeline -> book id (1..66)      */
@@ -187,19 +68,6 @@ const aliasToId = new Map(ALIAS_SORTED.map(([n, id]) => [n, id]));
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
-const toAsciiKey = (s) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase();
-
-const slugify = (s) =>
-  toAsciiKey(s)
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-
 function parseYearToken(token, title) {
   const t = token.replace(/\uFEFF/g, '').trim();
   if (/^Before Time$/i.test(t)) return { year: null, before: false, prologue: true };
@@ -272,13 +140,6 @@ function parseRefString(raw, bookChapterCounts) {
   };
 }
 
-function yearLabel(year, before = false) {
-  if (year === null) return 'Trước thời gian';
-  const abs = Math.abs(year);
-  if (year < 0) return before ? `Trước ${abs} TCN` : `${abs} TCN`;
-  return `${abs} SCN`;
-}
-
 function eraForEvent(ev) {
   if (ev.prologue) return 'primordial';
   if (!ev.extra) {
@@ -296,120 +157,202 @@ function eraForEvent(ev) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 1. Load & validate the Bible JSON                                   */
+/* 1. Load every translation config + Bible source, validate sources   */
 /* ------------------------------------------------------------------ */
-const rawJson = fs.readFileSync(SOURCE_BIBLE, 'utf8');
-const bible = JSON.parse(rawJson);
-if (bible.books.length !== 66) throw new Error(`Expected 66 books, got ${bible.books.length}`);
+const translationDirs = fs
+  .readdirSync(TRANSLATIONS_DIR, { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => d.name)
+  .sort();
 
-fs.mkdirSync(OUT_BOOKS, { recursive: true });
-const bookChapterCounts = [];
-const bookStats = [];
-let totalChapters = 0;
-let totalVerses = 0;
-const hash = crypto.createHash('sha256');
+if (!translationDirs.length) throw new Error('No translations found under scripts/translations');
 
-for (let i = 0; i < bible.books.length; i++) {
-  const src = bible.books[i];
-  const [name, short] = BOOK_META[i];
-  if (src.name !== name) {
-    throw new Error(`Book ${i + 1} name mismatch: JSON="${src.name}" expected="${name}"`);
+function signatureOf(normalizedBooks) {
+  return normalizedBooks.map((b) => b.chapters.map((c) => c.v.length));
+}
+
+function normalizeVerseText(text, where) {
+  // The Vietnamese source uses Latin capital Eth (Ð U+00D0) in place of
+  // Vietnamese Đ (U+0110). Normalise the single letter for correct typography.
+  // Some verses also carry the source's own verse-number markers, e.g. "(30:2) ..."
+  // or "... (20:43) ...". They duplicate the chapter:verse id the app renders
+  // (and break the first-letter drop cap when they lead the text), so strip them.
+  const out = String(text)
+    .replace(/\u00D0/g, '\u0110')
+    .replace(/^\s*\(\s*\d+\s*[:\-–]\s*\d+\s*\)\s*/, '')
+    .replace(/\s*\(\s*\d+\s*[:\-–]\s*\d+\s*\)\s*/g, ' ')
+    .trim();
+  if (!out) throw new Error(`Empty verse text in ${where}`);
+  if (/\(\s*\d+\s*[:\-–]\s*\d+\s*\)/.test(out)) {
+    throw new Error(`Unstripped verse marker in ${where}`);
   }
-  const testament = i < 39 ? 'OT' : 'NT';
-  const chapters = src.chapters.map((ch) => {
-    if (!Array.isArray(ch.verses) || !ch.verses.length) throw new Error(`Empty chapter in ${name} ${ch.chapter}`);
-    return {
-      c: ch.chapter,
-      v: ch.verses.map((v) => {
-        if (typeof v.text !== 'string' || typeof v.verse !== 'number') {
-          throw new Error(`Bad verse in ${name} ${ch.chapter}`);
-        }
-        // The source uses Latin capital Eth (Ð U+00D0) in place of Vietnamese Đ (U+0110).
-        // Normalise the single letter for correct Vietnamese typography (no text removed).
-        // Some verses also carry the source's own verse-number markers, e.g. "(30:2) ..."
-        // or "... (20:43) ...". They duplicate the chapter:verse id the app renders
-        // (and break the first-letter drop cap when they lead the text), so strip them.
-        const text = v.text
-          .replace(/\u00D0/g, '\u0110')
-          .replace(/^\s*\(\s*\d+\s*[:\-–]\s*\d+\s*\)\s*/, '')
-          .replace(/\s*\(\s*\d+\s*[:\-–]\s*\d+\s*\)\s*/g, ' ')
-          .trim();
-        if (!text) throw new Error(`Empty verse text in ${name} ${ch.chapter}:${v.verse}`);
-        if (/\(\s*\d+\s*[:\-–]\s*\d+\s*\)/.test(text)) {
-          throw new Error(`Unstripped verse marker in ${name} ${ch.chapter}:${v.verse}`);
-        }
-        hash.update(`${i}|${ch.chapter}|${v.verse}|${text}\n`);
-        return [v.verse, text];
-      }),
-    };
-  });
-  // verify chapter numbering is contiguous
-  chapters.forEach((c, idx) => {
-    if (c.c !== idx + 1) throw new Error(`Chapter numbering gap in ${name}`);
-  });
-  const chCount = chapters.length;
-  const vCount = chapters.reduce((s, c) => s + c.v.length, 0);
-  bookChapterCounts.push(chCount);
-  bookStats.push({
-    id: i + 1,
-    name,
-    short,
-    testament,
-    chapters: chCount,
-    verses: vCount,
-  });
-  totalChapters += chCount;
-  totalVerses += vCount;
-  const payload = { id: i + 1, name, short, testament, chapters };
-  fs.writeFileSync(path.join(OUT_BOOKS, `${i + 1}.json`), JSON.stringify(payload), 'utf8');
-}
-if (totalChapters !== 1189 || totalVerses !== 31102) {
-  throw new Error(`Unexpected totals: chapters=${totalChapters} verses=${totalVerses}`);
-}
-console.log(`Bible: ${bible.books.length} books, ${totalChapters} chapters, ${totalVerses} verses -> public/data/books/*.json`);
-
-/* ------------------------------------------------------------------ */
-/* 2. Translation file (Vietnamese titles + optional span end year)    */
-/* ------------------------------------------------------------------ */
-const viDir = path.join(ROOT, 'scripts', 'vi');
-const viLines = [];
-for (const f of fs.readdirSync(viDir).filter((f) => /^part\d+\.txt$/.test(f)).sort()) {
-  for (const line of fs.readFileSync(path.join(viDir, f), 'utf8').split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    viLines.push(line);
-  }
-}
-const viMap = new Map();
-for (const line of viLines) {
-  const [idxStr, title, spanStr] = line.split('|');
-  const idx = Number(idxStr);
-  if (!Number.isInteger(idx)) throw new Error(`Bad translation index in line: ${line}`);
-  if (viMap.has(idx)) throw new Error(`Duplicate translation index ${idx}`);
-  let endYear = null;
-  if (spanStr && spanStr.trim()) {
-    endYear = Number(spanStr.trim());
-    if (!Number.isFinite(endYear)) throw new Error(`Bad span value "${spanStr}" for #${idx}`);
-  }
-  viMap.set(idx, { title: (title || '').trim(), endYear });
+  return out;
 }
 
+const translations = [];
+for (const dir of translationDirs) {
+  const dirPath = path.join(TRANSLATIONS_DIR, dir);
+  const configPath = path.join(dirPath, 'translation.json');
+  if (!fs.existsSync(configPath)) throw new Error(`Missing translation.json in scripts/translations/${dir}`);
+  const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  if (config.id !== dir) throw new Error(`Translation id mismatch: folder="${dir}" config="${config.id}"`);
+  if (!/^[a-z0-9_]+$/.test(config.id)) {
+    throw new Error(`Translation id "${config.id}" must use lowercase letters, digits and underscores only`);
+  }
+  for (const field of ['language', 'languageName', 'translationName', 'shortName', 'numberLocale', 'sourceFile', 'title', 'pageTitle', 'pageDescription', 'sourceTimeline']) {
+    if (typeof config[field] !== 'string' || !config[field].trim()) {
+      throw new Error(`Translation ${dir}: missing string field "${field}"`);
+    }
+  }
+  if (!Array.isArray(config.books) || config.books.length !== 66) {
+    throw new Error(`Translation ${dir}: expected 66 book names`);
+  }
+  if (!Array.isArray(config.eras) || config.eras.length !== ERA_IDS.length) {
+    throw new Error(`Translation ${dir}: expected ${ERA_IDS.length} eras`);
+  }
+  config.eras.forEach((era, i) => {
+    if (era.id !== ERA_IDS[i]) throw new Error(`Translation ${dir}: era[${i}].id must be "${ERA_IDS[i]}"`);
+    for (const f of ['name', 'subtitle', 'rangeLabel', 'num']) {
+      if (typeof era[f] !== 'string' || !era[f].trim()) throw new Error(`Translation ${dir}: era ${era.id} missing "${f}"`);
+    }
+  });
+  if (!config.ui || typeof config.ui !== 'object') throw new Error(`Translation ${dir}: missing ui strings`);
+  for (const [k, v] of Object.entries(config.ui)) {
+    if (typeof v !== 'string' || !v.length) throw new Error(`Translation ${dir}: ui.${k} must be a non-empty string`);
+  }
+  if (!Array.isArray(config.searchSuggestions) || !config.searchSuggestions.length) {
+    throw new Error(`Translation ${dir}: missing searchSuggestions`);
+  }
+
+  const dataDir = path.join(PUBLIC_DATA, dir);
+  const sourceFile = path.resolve(dataDir, config.sourceFile);
+  if (!sourceFile.startsWith(path.resolve(dataDir) + path.sep)) {
+    throw new Error(`Translation ${dir}: sourceFile escapes its data folder`);
+  }
+  const bible = JSON.parse(fs.readFileSync(sourceFile, 'utf8'));
+  if (!Array.isArray(bible.books) || bible.books.length !== 66) {
+    throw new Error(`Translation ${dir}: expected 66 books in source, got ${bible.books?.length}`);
+  }
+
+  const hash = crypto.createHash('sha256');
+  const normalized = [];
+  const bookStats = [];
+  let totalChapters = 0;
+  let totalVerses = 0;
+
+  for (let i = 0; i < bible.books.length; i++) {
+    const src = bible.books[i];
+    const [name, short] = config.books[i];
+    if (src.name !== name) {
+      throw new Error(`Translation ${dir}: book ${i + 1} name mismatch: JSON="${src.name}" config="${name}"`);
+    }
+    if (typeof short !== 'string' || !short.trim()) throw new Error(`Translation ${dir}: empty short name for book ${i + 1}`);
+    const testament = i < 39 ? 'OT' : 'NT';
+    const chapters = src.chapters.map((ch) => {
+      if (!Array.isArray(ch.verses) || !ch.verses.length) throw new Error(`Empty chapter in ${dir} ${name} ${ch.chapter}`);
+      return {
+        c: ch.chapter,
+        v: ch.verses.map((v) => {
+          if (typeof v.text !== 'string' || typeof v.verse !== 'number') {
+            throw new Error(`Bad verse in ${dir} ${name} ${ch.chapter}`);
+          }
+          const text = normalizeVerseText(v.text, `${dir} ${name} ${ch.chapter}:${v.verse}`);
+          hash.update(`${i}|${ch.chapter}|${v.verse}|${text}\n`);
+          return [v.verse, text];
+        }),
+      };
+    });
+    chapters.forEach((c, idx) => {
+      if (c.c !== idx + 1) throw new Error(`Chapter numbering gap in ${dir} ${name}`);
+    });
+    const chCount = chapters.length;
+    const vCount = chapters.reduce((s, c) => s + c.v.length, 0);
+    normalized.push({ id: i + 1, name, short, testament, chapters });
+    bookStats.push({ id: i + 1, name, short, testament, chapters: chCount, verses: vCount });
+    totalChapters += chCount;
+    totalVerses += vCount;
+  }
+  if (totalChapters !== 1189 || totalVerses !== 31102) {
+    throw new Error(`Translation ${dir}: unexpected totals chapters=${totalChapters} verses=${totalVerses}`);
+  }
+
+  translations.push({
+    config,
+    dirPath,
+    dataDir,
+    normalized,
+    bookStats,
+    signature: signatureOf(normalized),
+    totalChapters,
+    totalVerses,
+    textHash: hash.digest('hex'),
+  });
+}
+
+// Structural parity: every translation must share identical chapter/verse counts.
+const canonical = translations[0];
+for (const tr of translations.slice(1)) {
+  if (JSON.stringify(tr.signature) !== JSON.stringify(canonical.signature)) {
+    throw new Error(`Translation ${tr.config.id}: chapter/verse counts differ from ${canonical.config.id}`);
+  }
+}
+const bookChapterCounts = canonical.signature.map((chs) => chs.length);
+const verseCounts = canonical.signature;
+console.log(`Sources OK: ${translations.length} translations with identical verse structure (66 books, 1189 chapters, 31102 verses)`);
+
+// UI dictionaries must share the same key set (so no string is left behind).
+const canonicalUiKeys = Object.keys(canonical.config.ui).sort();
+for (const tr of translations.slice(1)) {
+  const keys = Object.keys(tr.config.ui).sort();
+  if (JSON.stringify(keys) !== JSON.stringify(canonicalUiKeys)) {
+    const missing = canonicalUiKeys.filter((k) => !keys.includes(k));
+    const extra = keys.filter((k) => !canonicalUiKeys.includes(k));
+    throw new Error(`Translation ${tr.config.id}: ui keys mismatch (missing=${missing.join(',')} extra=${extra.join(',')})`);
+  }
+}
+const placeholderNames = (value) => [...String(value).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+for (const key of canonicalUiKeys) {
+  const expected = placeholderNames(canonical.config.ui[key]);
+  for (const tr of translations) {
+    const actual = placeholderNames(tr.config.ui[key]);
+    if (actual !== expected) {
+      throw new Error(
+        `Translation ${tr.config.id}: ui.${key} placeholders mismatch (expected "${expected}", got "${actual}")`,
+      );
+    }
+  }
+}
+
 /* ------------------------------------------------------------------ */
-/* 3. Parse the source timeline                                        */
+/* 2. Parse the canonical structural timeline                          */
 /* ------------------------------------------------------------------ */
+const structure = JSON.parse(fs.readFileSync(STRUCTURE_FILE, 'utf8'));
+const spanMap = new Map(Object.entries(structure.spans ?? {}).map(([k, v]) => [Number(k), Number(v)]));
+for (const [n, end] of spanMap) {
+  if (!Number.isInteger(n) || n < 1 || n > 583) throw new Error(`Invalid span event index ${n}`);
+  if (!Number.isFinite(end)) throw new Error(`Invalid span end year for event ${n}`);
+}
+const extraDefs = structure.extras ?? [];
+if (!Array.isArray(extraDefs)) throw new Error('timeline-structure.json: extras must be an array');
+extraDefs.forEach((ex, i) => {
+  const expectedId = `x${String(i + 1).padStart(3, '0')}`;
+  if (ex.id !== expectedId) throw new Error(`Extra event ${i + 1} must have id ${expectedId}, got ${ex.id}`);
+  if (!Number.isInteger(ex.afterIndex) || ex.afterIndex < 0 || ex.afterIndex > 583) {
+    throw new Error(`Extra event ${ex.id}: invalid afterIndex ${ex.afterIndex}`);
+  }
+  if (!Number.isFinite(ex.year)) throw new Error(`Extra event ${ex.id}: invalid year ${ex.year}`);
+  if (typeof ex.ref !== 'string' || !ex.ref.trim()) throw new Error(`Extra event ${ex.id}: missing ref`);
+});
+
 const srcLines = fs
-  .readFileSync(path.join(ROOT, 'scripts', 'timeline-source.txt'), 'utf8')
+  .readFileSync(SOURCE_TIMELINE, 'utf8')
   .split(/\r?\n/)
   .filter((l) => l.trim());
 if (srcLines.length !== 583) throw new Error(`Expected 583 source events, got ${srcLines.length}`);
-const missingVi = [];
-for (let i = 1; i <= srcLines.length; i++) {
-  const v = viMap.get(i);
-  if (!v || !v.title) missingVi.push(i);
-}
-if (missingVi.length) throw new Error(`Missing Vietnamese titles for: ${missingVi.join(', ')}`);
 
-const events = [];
+const canonicalEvents = [];
 let prevYear = -Infinity;
+const usedSpans = new Set();
 for (let i = 0; i < srcLines.length; i++) {
   const n = i + 1;
   const [yearTok, titleEn, refRaw] = srcLines[i].split('\t');
@@ -418,15 +361,17 @@ for (let i = 0; i < srcLines.length; i++) {
     if (yt.year < prevYear) console.warn(`  ! non-monotonic year at #${n}: ${yt.year} < ${prevYear}`);
     prevYear = yt.year;
   }
-    const parsedRefs = parseRefString(refRaw, bookChapterCounts);
-    const refs = parsedRefs.refs;
+  const parsedRefs = parseRefString(refRaw, bookChapterCounts);
+  const refs = parsedRefs.refs;
   const books = refs.map((r) => r.b);
   const testament = books.every((b) => b <= 39) ? 'OT' : books.every((b) => b >= 40) ? 'NT' : 'MIXED';
-  const vi = viMap.get(n);
   let endYear = yt.prologue ? null : yt.year;
-  if (!yt.prologue && vi.endYear !== null) {
-    if (vi.endYear <= yt.year) throw new Error(`Span end for #${n} must be > start year`);
-    endYear = vi.endYear;
+  if (spanMap.has(n)) {
+    if (yt.prologue) throw new Error(`Prologue event #${n} cannot have a span end year`);
+    const end = spanMap.get(n);
+    if (end <= yt.year) throw new Error(`Span end for #${n} must be > start year`);
+    endYear = end;
+    usedSpans.add(n);
   }
   const ev = {
     id: '',
@@ -435,11 +380,10 @@ for (let i = 0; i < srcLines.length; i++) {
     endYear,
     before: yt.before,
     prologue: yt.prologue,
-    title: vi.title,
-      titleEn: titleEn.trim(),
-      refRaw: refRaw.trim(),
-      refs,
-      verseStarts: parsedRefs.verseStarts,
+    titleEn: titleEn.trim(),
+    refRaw: refRaw.trim(),
+    refs,
+    verseStarts: parsedRefs.verseStarts,
     books,
     testament,
     era: '',
@@ -447,58 +391,46 @@ for (let i = 0; i < srcLines.length; i++) {
     extra: false,
   };
   ev.era = eraForEvent(ev);
-  events.push(ev);
+  canonicalEvents.push(ev);
+}
+for (const n of spanMap.keys()) {
+  if (!usedSpans.has(n)) throw new Error(`Span defined for unknown event #${n}`);
 }
 
-/* ------------------------------------------------------------------ */
-/* 4. Extra events so that every chapter is covered                    */
-/* ------------------------------------------------------------------ */
-const extraPath = path.join(viDir, 'extra.txt');
-const extras = [];
-if (fs.existsSync(extraPath)) {
-  for (const line of fs.readFileSync(extraPath, 'utf8').split(/\r?\n/)) {
-    if (!line.trim() || line.startsWith('#')) continue;
-    const [afterStr, yearStr, title, refRaw] = line.split('|');
-    extras.push({ after: Number(afterStr), year: Number(yearStr), title: title.trim(), refRaw: refRaw.trim() });
-  }
-}
-
-// map each event's year/order for era computation of extras
-let extraSerial = 0;
-for (const ex of extras) {
-  extraSerial += 1;
-    const parsedRefs = parseRefString(ex.refRaw, bookChapterCounts);
-    const refs = parsedRefs.refs;
+// Extra events so that every chapter is covered.
+extraDefs.forEach((ex, i) => {
+  const serial = i + 1;
+  const parsedRefs = parseRefString(ex.ref, bookChapterCounts);
+  const refs = parsedRefs.refs;
   const books = refs.map((r) => r.b);
   const testament = books.every((b) => b <= 39) ? 'OT' : books.every((b) => b >= 40) ? 'NT' : 'MIXED';
   const ev = {
     id: '',
-    n: 1000 + extraSerial,
+    n: 1000 + serial,
     year: ex.year,
     endYear: ex.year,
     before: false,
     prologue: false,
-    title: ex.title,
-      titleEn: '',
-      refRaw: ex.refRaw,
-      refs,
-      verseStarts: parsedRefs.verseStarts,
+    titleEn: '',
+    refRaw: ex.ref.trim(),
+    refs,
+    verseStarts: parsedRefs.verseStarts,
     books,
     testament,
     era: '',
-    order: ex.after + (extraSerial % 100) / 100,
+    order: ex.afterIndex + (serial % 100) / 100,
     extra: true,
+    extraId: ex.id,
   };
   ev.era = eraForEvent(ev);
-  events.push(ev);
-}
+  canonicalEvents.push(ev);
+});
 
 /* ------------------------------------------------------------------ */
-/* 5. Split shared chapters at explicit verse starts                    */
+/* 3. Split shared chapters at explicit verse starts                   */
 /* ------------------------------------------------------------------ */
-const verseCounts = bible.books.map((book) => book.chapters.map((ch) => ch.verses.length));
 const chapterGroups = new Map();
-for (const ev of events) {
+for (const ev of canonicalEvents) {
   for (const ref of ev.refs) {
     for (const c of ref.chs) {
       const anchors = ev.verseStarts.filter((v) => v.b === ref.b && v.c === c);
@@ -511,18 +443,11 @@ for (const ev of events) {
       if (!chapterGroups.has(key)) chapterGroups.set(key, []);
       const starts = anchors.length ? anchors : [{ start: 1, end: 1, b: ref.b, c }];
       for (const anchor of starts) {
-        chapterGroups.get(key).push({
-          ref,
-          b: ref.b,
-          c,
-          start: anchor.start,
-          anchor,
-        });
+        chapterGroups.get(key).push({ ref, b: ref.b, c, start: anchor.start, anchor });
       }
     }
   }
 }
-
 for (const entries of chapterGroups.values()) {
   // Psalms collections intentionally overlap individual psalms/authorship groups.
   if (entries[0].b === 19) continue;
@@ -548,7 +473,7 @@ for (const entries of chapterGroups.values()) {
     entry.ref.ranges.push({ c: entry.c, start: entry.start, end });
   }
 }
-for (const ev of events) {
+for (const ev of canonicalEvents) {
   delete ev.verseStarts;
   for (const ref of ev.refs) {
     if (ref.ranges) ref.ranges.sort((a, b) => a.c - b.c || a.start - b.start);
@@ -556,56 +481,66 @@ for (const ev of events) {
 }
 
 // Sort: prologue first, then year, then order
-events.sort((a, b) => {
+canonicalEvents.sort((a, b) => {
   if (a.prologue !== b.prologue) return a.prologue ? -1 : 1;
   if (a.year !== null && b.year !== null && a.year !== b.year) return a.year - b.year;
   return a.order - b.order;
 });
-events.forEach((ev, i) => {
+canonicalEvents.forEach((ev, i) => {
   ev.i = i; // final chronological index
-  ev.id = ev.extra ? `x${String(ev.n - 1000).padStart(3, '0')}` : `e${String(ev.n).padStart(3, '0')}`;
-  delete ev.n;
+  ev.id = ev.extra ? ev.extraId : `e${String(ev.n).padStart(3, '0')}`;
 });
+for (const ev of canonicalEvents) delete ev.extraId;
+
+// Canonical skeleton (structural fields only) shared by every translation.
+const skeleton = canonicalEvents.map((ev) => ({
+  id: ev.id,
+  year: ev.year,
+  endYear: ev.endYear,
+  before: ev.before,
+  prologue: ev.prologue,
+  titleEn: ev.titleEn,
+  refRaw: ev.refRaw,
+  refs: ev.refs,
+  books: ev.books,
+  testament: ev.testament,
+  era: ev.era,
+  order: ev.order,
+  extra: ev.extra,
+  i: ev.i,
+}));
+const structuralProjection = (events) =>
+  JSON.stringify(
+    events.map((ev) => ({
+      id: ev.id,
+      year: ev.year,
+      endYear: ev.endYear,
+      before: ev.before,
+      prologue: ev.prologue,
+      titleEn: ev.titleEn,
+      refRaw: ev.refRaw,
+      refs: ev.refs,
+      books: ev.books,
+      testament: ev.testament,
+      era: ev.era,
+      order: ev.order,
+      extra: ev.extra,
+      i: ev.i,
+    })),
+  );
+const structureHash = crypto.createHash('sha256').update(structuralProjection(skeleton)).digest('hex');
 
 /* ------------------------------------------------------------------ */
-/* 6. Coverage validation                                              */
+/* 4. Coverage validation (canonical structure)                        */
 /* ------------------------------------------------------------------ */
 const coverage = Array.from({ length: 66 }, () => new Set());
-for (const ev of events) for (const r of ev.refs) for (const c of r.chs) coverage[r.b - 1].add(c);
+for (const ev of skeleton) for (const r of ev.refs) for (const c of r.chs) coverage[r.b - 1].add(c);
 const missing = [];
 for (let b = 0; b < 66; b++) {
   for (let c = 1; c <= bookChapterCounts[b]; c++) {
-    if (!coverage[b].has(c)) missing.push(`${BOOK_META[b][0]} ${c}`);
+    if (!coverage[b].has(c)) missing.push(`${canonical.config.books[b][0]} ${c}`);
   }
 }
-
-/* ------------------------------------------------------------------ */
-/* 7. Write timeline.json                                              */
-/* ------------------------------------------------------------------ */
-fs.mkdirSync(OUT_PUBLIC, { recursive: true });
-const timeline = {
-  meta: {
-    title: 'Thánh Kinh Niên Biểu',
-    source: 'public/data/vietnamese_traditional_version.json',
-    sourceTimeline: 'biblehub.com/timeline (ước tính)',
-    stats: {
-      books: 66,
-      chapters: totalChapters,
-      verses: totalVerses,
-      events: events.length,
-      eras: ERAS.length,
-      oldTestamentBooks: 39,
-      newTestamentBooks: 27,
-    },
-    textHash: hash.digest('hex'),
-  },
-  eras: ERAS,
-  books: bookStats,
-  events,
-};
-fs.writeFileSync(path.join(OUT_PUBLIC, 'timeline.json'), JSON.stringify(timeline), 'utf8');
-console.log(`Timeline: ${events.length} events (${extras.length} extra) -> public/data/timeline.json (${(JSON.stringify(timeline).length / 1024).toFixed(0)} KB)`);
-
 if (missing.length) {
   console.error(`UNCOVERED CHAPTERS (${missing.length}): ${missing.join('; ')}`);
   process.exitCode = 1;
@@ -613,9 +548,159 @@ if (missing.length) {
   console.log('Coverage OK: every chapter of all 66 books is referenced by at least one timeline event.');
 }
 
+/* ------------------------------------------------------------------ */
+/* 5. Load per-translation event titles                                */
+/* ------------------------------------------------------------------ */
+for (const tr of translations) {
+  const { config, dirPath } = tr;
+  const titleMap = new Map();
+  const partFiles = fs
+    .readdirSync(dirPath)
+    .filter((f) => /^part\d+\.txt$/.test(f))
+    .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+  const addLine = (file, line) => {
+    const sep = line.indexOf('|');
+    if (sep < 0) throw new Error(`Translation ${config.id}: bad title line in ${file}: "${line}"`);
+    const key = line.slice(0, sep).trim();
+    const title = line.slice(sep + 1).trim();
+    if (!key) throw new Error(`Translation ${config.id}: empty key in ${file}`);
+    if (!title) throw new Error(`Translation ${config.id}: empty title for ${key} in ${file}`);
+    if (titleMap.has(key)) throw new Error(`Translation ${config.id}: duplicate title key ${key}`);
+    titleMap.set(key, title);
+  };
+  for (const f of partFiles) {
+    for (const line of fs.readFileSync(path.join(dirPath, f), 'utf8').split(/\r?\n/)) {
+      if (line.trim()) addLine(f, line);
+    }
+  }
+  const extraPath = path.join(dirPath, 'extra.txt');
+  if (fs.existsSync(extraPath)) {
+    for (const line of fs.readFileSync(extraPath, 'utf8').split(/\r?\n/)) {
+      if (!line.trim() || line.trim().startsWith('#')) continue;
+      addLine('extra.txt', line);
+    }
+  }
+  const expectedKeys = new Set(skeleton.map((ev) => (ev.extra ? ev.id : String(Number(ev.id.slice(1))))));
+  const missingTitles = [...expectedKeys].filter((k) => !titleMap.has(k));
+  if (missingTitles.length) {
+    throw new Error(`Translation ${config.id}: missing titles for keys ${missingTitles.slice(0, 20).join(', ')}${missingTitles.length > 20 ? '…' : ''}`);
+  }
+  const unknownKeys = [...titleMap.keys()].filter((k) => !expectedKeys.has(k));
+  if (unknownKeys.length) {
+    throw new Error(`Translation ${config.id}: unexpected title keys ${unknownKeys.slice(0, 20).join(', ')}`);
+  }
+  tr.titleMap = titleMap;
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Generate books, timelines and the catalog                        */
+/* ------------------------------------------------------------------ */
+const catalogEntries = [];
+for (const tr of translations) {
+  const { config, normalized, bookStats, titleMap } = tr;
+  const outDir = path.join(PUBLIC_DATA, config.id);
+  const outBooks = path.join(outDir, 'books');
+  fs.mkdirSync(outBooks, { recursive: true });
+
+  for (const book of normalized) {
+    const payload = {
+      id: book.id,
+      name: book.name,
+      short: book.short,
+      testament: book.testament,
+      chapters: book.chapters,
+    };
+    fs.writeFileSync(path.join(outBooks, `${book.id}.json`), JSON.stringify(payload), 'utf8');
+  }
+
+  const events = skeleton.map((sk) => {
+    const key = sk.extra ? sk.id : String(Number(sk.id.slice(1)));
+    return {
+      id: sk.id,
+      year: sk.year,
+      endYear: sk.endYear,
+      before: sk.before,
+      prologue: sk.prologue,
+      title: titleMap.get(key),
+      titleEn: sk.titleEn,
+      refRaw: sk.refRaw,
+      refs: sk.refs,
+      books: sk.books,
+      testament: sk.testament,
+      era: sk.era,
+      order: sk.order,
+      extra: sk.extra,
+      i: sk.i,
+    };
+  });
+  if (structuralProjection(events) !== structuralProjection(skeleton)) {
+    throw new Error(`Translation ${config.id}: structural parity check failed`);
+  }
+
+  const timeline = {
+    meta: {
+      id: config.id,
+      language: config.language,
+      languageName: config.languageName,
+      translationName: config.translationName,
+      shortName: config.shortName,
+      numberLocale: config.numberLocale,
+      title: config.title,
+      pageTitle: config.pageTitle,
+      pageDescription: config.pageDescription,
+      source: `public/data/${config.id}/${config.sourceFile}`,
+      sourceTimeline: config.sourceTimeline,
+      searchSuggestions: config.searchSuggestions,
+      ui: config.ui,
+      stats: {
+        books: 66,
+        chapters: tr.totalChapters,
+        verses: tr.totalVerses,
+        events: events.length,
+        eras: config.eras.length,
+        oldTestamentBooks: 39,
+        newTestamentBooks: 27,
+      },
+      textHash: tr.textHash,
+    },
+    eras: config.eras,
+    books: bookStats,
+    events,
+  };
+  const timelinePath = path.join(outDir, 'timeline.json');
+  fs.writeFileSync(timelinePath, JSON.stringify(timeline), 'utf8');
+  tr.eventCount = events.length;
+
+  const entry = {
+    id: config.id,
+    language: config.language,
+    languageName: config.languageName,
+    translationName: config.translationName,
+    shortName: config.shortName,
+    numberLocale: config.numberLocale,
+    timeline: `/data/${config.id}/timeline.json`,
+    booksBase: `/data/${config.id}/books/`,
+    stats: timeline.meta.stats,
+  };
+  catalogEntries.push(entry);
+  console.log(
+    `[${config.id}] ${events.length} events (${extraDefs.length} extra), ${tr.totalChapters} chapters, ${tr.totalVerses} verses -> public/data/${config.id}/timeline.json (${(JSON.stringify(timeline).length / 1024).toFixed(0)} KB)`,
+  );
+}
+
+const defaults = translations.filter((tr) => tr.config.default === true);
+if (defaults.length !== 1) throw new Error(`Expected exactly one translation with "default": true, got ${defaults.length}`);
+const defaultId = defaults[0].config.id;
+catalogEntries.sort((a, b) => (a.id === defaultId ? -1 : b.id === defaultId ? 1 : a.id.localeCompare(b.id)));
+const catalog = { default: defaultId, structureHash, translations: catalogEntries };
+fs.writeFileSync(path.join(PUBLIC_DATA, 'translations.json'), JSON.stringify(catalog, null, 2) + '\n', 'utf8');
+console.log(`Catalog -> public/data/translations.json (default=${defaultId}, structureHash=${structureHash.slice(0, 12)}…)`);
+
+/* ------------------------------------------------------------------ */
+/* 7. Summary statistics                                               */
+/* ------------------------------------------------------------------ */
 const eraCounts = {};
-for (const ev of events) eraCounts[ev.era] = (eraCounts[ev.era] || 0) + 1;
+for (const ev of skeleton) eraCounts[ev.era] = (eraCounts[ev.era] || 0) + 1;
 console.log('Events per era:', ERA_IDS.map((id) => `${id}=${eraCounts[id] || 0}`).join(', '));
-const spans = events.filter((e) => e.endYear !== null && e.endYear > e.year);
+const spans = skeleton.filter((e) => e.endYear !== null && e.endYear > e.year);
 console.log(`Spanning events: ${spans.length}`);
-console.log('Example:', JSON.stringify(events[13]));

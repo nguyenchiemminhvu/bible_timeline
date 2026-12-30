@@ -23,6 +23,7 @@ import {
   overlappingEvents,
 } from '@/lib/filters';
 import { formatEventYear, formatYearNumber, fullRef, shortRefs } from '@/lib/format';
+import { formatNumber, interpolate, useMeta, useUi } from '@/lib/i18n';
 import { eraStyle, Flourish } from './Ornaments';
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -39,34 +40,36 @@ export interface ReaderOverlayProps {
 
 /* ---------------- book loader ---------------- */
 interface BookState {
-  id: number;
+  key: string;
   data: BookData | null;
   error: boolean;
 }
 
-function useBook(bookId: number | null, retryKey: number): BookState {
-  const [state, setState] = useState<BookState>({ id: -1, data: null, error: false });
+function useBook(translationId: string, bookId: number | null, retryKey: number): BookState {
+  const [state, setState] = useState<BookState>({ key: '', data: null, error: false });
   useEffect(() => {
     if (bookId === null) return;
+    const key = `${translationId}:${bookId}`;
     let alive = true;
-    setState((prev) => (prev.id === bookId && prev.data ? prev : { id: bookId, data: null, error: false }));
-    loadBook(bookId)
+    setState((prev) => (prev.key === key && prev.data ? prev : { key, data: null, error: false }));
+    loadBook(translationId, bookId)
       .then((data) => {
-        if (alive) setState({ id: bookId, data, error: false });
+        if (alive) setState({ key, data, error: false });
       })
       .catch(() => {
-        if (alive) setState({ id: bookId, data: null, error: true });
+        if (alive) setState({ key, data: null, error: true });
       });
     return () => {
       alive = false;
     };
-  }, [bookId, retryKey]);
+  }, [translationId, bookId, retryKey]);
   return state;
 }
 
 function VersesSkeleton() {
+  const ui = useUi();
   return (
-    <div className="space-y-3.5 py-4" role="status" aria-label="Đang tải đoạn Kinh Thánh">
+    <div className="space-y-3.5 py-4" role="status" aria-label={ui.readerLoadingBookAria}>
       <div className="reader-skeleton h-7 w-2/5" />
       <div className="reader-skeleton mt-5 h-4 w-full" />
       <div className="reader-skeleton h-4 w-[94%]" />
@@ -75,7 +78,7 @@ function VersesSkeleton() {
       <div className="reader-skeleton h-4 w-full" />
       <div className="reader-skeleton h-4 w-[91%]" />
       <div className="reader-skeleton h-4 w-[72%]" />
-      <span className="sr-only">Đang tải…</span>
+      <span className="sr-only">{ui.loading}</span>
     </div>
   );
 }
@@ -101,6 +104,7 @@ function RelatedCard({
   current?: boolean;
   onSelect: (ev: TimelineEvent) => void;
 }) {
+  const ui = useUi();
   return (
     <button
       type="button"
@@ -112,10 +116,10 @@ function RelatedCard({
     >
       <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--era-color)]">
         <span className="era-dot !h-[6px] !w-[6px]" />
-        {erasById.get(ev.era)?.num} · {formatEventYear(ev)}
+        {erasById.get(ev.era)?.num} · {formatEventYear(ev, ui)}
       </span>
       <span className="related-title mt-1.5 block">{ev.title}</span>
-      <span className="mt-2 block truncate text-[11px] text-ink-faint">{shortRefs(ev, booksById)}</span>
+      <span className="mt-2 block truncate text-[11px] text-ink-faint">{shortRefs(ev, booksById, ui)}</span>
     </button>
   );
 }
@@ -134,6 +138,8 @@ function ReaderModal({
   onSelectEvent,
   onSelectVerse,
 }: ReaderModalProps) {
+  const meta = useMeta();
+  const ui = meta.ui;
   const booksById = useMemo(() => makeBooksById(books), [books]);
   const erasById = useMemo(() => makeErasById(eras), [eras]);
   const eventsById = useMemo(() => new Map(events.map((e) => [e.id, e])), [events]);
@@ -155,8 +161,8 @@ function ReaderModal({
   const activeChapter = activeRef?.c ?? null;
 
   const [retryKey, setRetryKey] = useState(0);
-  const bookState = useBook(activeBookId, retryKey);
-  const book = bookState.id === activeBookId ? bookState.data : null;
+  const bookState = useBook(meta.id, activeBookId, retryKey);
+  const book = bookState.key === `${meta.id}:${activeBookId}` ? bookState.data : null;
   const chapterData = book && activeChapter !== null ? book.chapters.find((ch) => ch.c === activeChapter) : null;
   const visibleVerses = chapterData?.v.filter(([num]) => {
     if (!activeRef?.ranges?.length) return true;
@@ -269,18 +275,26 @@ function ReaderModal({
 
   const spanYears = ev && ev.year !== null && ev.endYear !== null && ev.endYear > ev.year ? Math.trunc(ev.endYear - ev.year) : 0;
 
-  const title = ev ? ev.title : `${bookMeta?.name ?? 'Kinh Thánh'} ${reader.mode === 'verse' ? reader.chapter : ''}`.trim();
-  const kicker = ev && era ? `Thời kỳ ${era.num} · ${era.name}` : 'Tra cứu Kinh Thánh · Bản Truyền thống 1926';
+  const title = ev
+    ? ev.title
+    : `${bookMeta?.name ?? ui.bibleFallback} ${reader.mode === 'verse' ? reader.chapter : ''}`.trim();
+  const kicker =
+    ev && era
+      ? interpolate(ui.readerEventKicker, { num: era.num, name: era.name })
+      : interpolate(ui.readerVerseKicker, { translationName: meta.translationName });
   const wrapperStyle = ev ? eraStyle(ev.era) : ({ '--era-color': 'var(--gold)' } as React.CSSProperties);
 
   /* ----- chapter selector options ----- */
   const verseMode = reader.mode === 'verse';
   const verseOpts = useMemo(() => {
     if (!verseMode) return [];
-    const meta = booksById.get(reader.book);
-    const max = meta?.chapters ?? 1;
-    return Array.from({ length: max }, (_, i) => ({ value: i + 1, label: `Chương ${i + 1}` }));
-  }, [verseMode, booksById, reader]);
+    const bookInfo = booksById.get(reader.book);
+    const max = bookInfo?.chapters ?? 1;
+    return Array.from({ length: max }, (_, i) => ({
+      value: i + 1,
+      label: interpolate(ui.chapterN, { n: i + 1 }),
+    }));
+  }, [verseMode, booksById, reader, ui]);
 
   const hitCls = (n: number) => {
     if (hitVerse !== n) return 'verse';
@@ -341,11 +355,11 @@ function ReaderModal({
                   type="button"
                   className="btn-soft !h-8 shrink-0 !gap-1.5"
                   onClick={onClose}
-                  aria-label="Đóng cuộn sách, trở về dòng thời gian"
+                  aria-label={ui.readerCloseAria}
                 >
                   <X size={14} strokeWidth={2.2} />
-                  <span className="hidden sm:inline">Dòng thời gian</span>
-                  <span className="sm:hidden">Đóng</span>
+                  <span className="hidden sm:inline">{ui.readerBack}</span>
+                  <span className="sm:hidden">{ui.readerClose}</span>
                 </button>
                 <span className="mx-2 min-w-0 flex-1 truncate text-center font-display text-[15px] font-semibold text-ink-soft">
                   {title}
@@ -357,8 +371,12 @@ function ReaderModal({
                       className="btn-soft !h-8 !w-8 !p-0"
                       disabled={!prevEv}
                       onClick={() => prevEv && onSelectEvent(prevEv)}
-                      aria-label="Sự kiện trước"
-                      title={prevEv ? `Trước: ${prevEv.title}` : 'Đã ở sự kiện đầu tiên'}
+                      aria-label={ui.readerPrevEventAria}
+                      title={
+                        prevEv
+                          ? interpolate(ui.readerPrevEventTitle, { title: prevEv.title })
+                          : ui.readerFirstEvent
+                      }
                     >
                       <ChevronLeft size={15} />
                     </button>
@@ -370,8 +388,12 @@ function ReaderModal({
                       className="btn-soft !h-8 !w-8 !p-0"
                       disabled={!nextEv}
                       onClick={() => nextEv && onSelectEvent(nextEv)}
-                      aria-label="Sự kiện kế tiếp"
-                      title={nextEv ? `Tiếp: ${nextEv.title}` : 'Đã ở sự kiện cuối cùng'}
+                      aria-label={ui.readerNextEventAria}
+                      title={
+                        nextEv
+                          ? interpolate(ui.readerNextEventTitle, { title: nextEv.title })
+                          : ui.readerLastEvent
+                      }
                     >
                       <ChevronRight size={15} />
                     </button>
@@ -403,19 +425,21 @@ function ReaderModal({
                         <>
                           <span className="reader-yearplate">
                             <CalendarDays size={13} strokeWidth={2} />
-                            {formatEventYear(ev)}
+                            {formatEventYear(ev, ui)}
                           </span>
                           {spanYears > 0 && (
                             <span className="reader-refpill">
                               <Clock size={12} />
-                              Kéo dài {spanYears} năm
+                              {interpolate(ui.readerSpanDuration, { years: spanYears })}
                             </span>
                           )}
                         </>
                       ) : (
                         <span className="reader-yearplate">
                           <BookOpen size={13} strokeWidth={2} />
-                          {chapterData ? `${chapterData.v.length} câu` : 'Đang tải…'}
+                          {chapterData
+                            ? interpolate(ui.countVerses, { count: chapterData.v.length })
+                            : ui.loading}
                         </span>
                       )}
                     </div>
@@ -424,7 +448,7 @@ function ReaderModal({
                         {ev.refs.map((r) => (
                           <span key={r.b} className="reader-refpill">
                             <BookOpen size={11} strokeWidth={2} className="text-[color:var(--era-color)]" />
-                            {fullRef(r, booksById)}
+                            {fullRef(r, booksById, ui)}
                           </span>
                         ))}
                       </div>
@@ -437,7 +461,7 @@ function ReaderModal({
                       <div className="mt-5 rounded-xl border border-line bg-surface-2/55 px-3 py-2.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
-                            Phân đoạn
+                            {ui.readerSectionLabel}
                           </span>
                           {manyChapters ? (
                             <div className="flex flex-1 items-center justify-center gap-2">
@@ -446,7 +470,7 @@ function ReaderModal({
                                 className="btn-soft !h-8 !w-8 !p-0"
                                 disabled={safeIdx === 0}
                                 onClick={() => selectChapterIdx(safeIdx - 1)}
-                                aria-label="Chương trước trong sự kiện"
+                                aria-label={ui.readerPrevChapterInEventAria}
                               >
                                 <ChevronLeft size={15} />
                               </button>
@@ -455,12 +479,12 @@ function ReaderModal({
                                   className="chapter-select !h-9 !text-[16px]"
                                   value={safeIdx}
                                   onChange={(e) => selectChapterIdx(Number(e.target.value))}
-                                  aria-label="Chọn chương"
+                                  aria-label={ui.readerSelectChapterAria}
                                 >
                                   {activeRefs.map((r, i) => (
                                     <option key={`${r.b}:${r.c}`} value={i}>
                                       {singleBook
-                                        ? `Chương ${r.c}`
+                                        ? interpolate(ui.chapterN, { n: r.c })
                                         : `${booksById.get(r.b)?.short ?? ''} ${r.c}`}
                                     </option>
                                   ))}
@@ -472,7 +496,7 @@ function ReaderModal({
                                 className="btn-soft !h-8 !w-8 !p-0"
                                 disabled={safeIdx >= activeRefs.length - 1}
                                 onClick={() => selectChapterIdx(safeIdx + 1)}
-                                aria-label="Chương kế tiếp trong sự kiện"
+                                aria-label={ui.readerNextChapterInEventAria}
                               >
                                 <ChevronRight size={15} />
                               </button>
@@ -487,7 +511,10 @@ function ReaderModal({
                                   data-active={i === safeIdx}
                                   onClick={() => selectChapterIdx(i)}
                                   title={`${booksById.get(r.b)?.name ?? ''} ${r.c}`}
-                                  aria-label={`Mở ${booksById.get(r.b)?.name ?? ''} chương ${r.c}`}
+                                  aria-label={interpolate(ui.readerOpenChapterAria, {
+                                    book: booksById.get(r.b)?.name ?? '',
+                                    chapter: r.c,
+                                  })}
                                   aria-pressed={i === safeIdx}
                                 >
                                   {singleBook ? r.c : `${booksById.get(r.b)?.short ?? ''} ${r.c}`}
@@ -498,7 +525,8 @@ function ReaderModal({
                         </div>
                         {singleBook && !manyChapters && activeBookId !== null && (
                           <div className="mt-1.5 text-center font-serif text-[13px] italic text-ink-soft">
-                            {booksById.get(activeBookId)?.name} · {activeRefs.length} chương được nhắc trong sự kiện này
+                            {booksById.get(activeBookId)?.name} ·{' '}
+                            {interpolate(ui.readerChaptersInEvent, { count: activeRefs.length })}
                           </div>
                         )}
                       </div>
@@ -513,7 +541,7 @@ function ReaderModal({
                             className="btn-soft !h-8 !w-8 !p-0"
                             disabled={verseReader.chapter <= 1}
                             onClick={() => onSelectVerse(verseReader.book, verseReader.chapter - 1)}
-                            aria-label="Chương trước"
+                            aria-label={ui.readerPrevChapterAria}
                           >
                             <ChevronLeft size={15} />
                           </button>
@@ -522,7 +550,7 @@ function ReaderModal({
                               className="chapter-select !h-9 !text-[16px]"
                               value={verseReader.chapter}
                               onChange={(e) => onSelectVerse(verseReader.book, Number(e.target.value))}
-                              aria-label="Chọn chương"
+                              aria-label={ui.readerSelectChapterAria}
                             >
                               {verseOpts.map((o) => (
                                 <option key={o.value} value={o.value}>
@@ -537,7 +565,7 @@ function ReaderModal({
                             className="btn-soft !h-8 !w-8 !p-0"
                             disabled={verseReader.chapter >= bookMeta.chapters}
                             onClick={() => onSelectVerse(verseReader.book, verseReader.chapter + 1)}
-                            aria-label="Chương kế tiếp"
+                            aria-label={ui.readerNextChapterAria}
                           >
                             <ChevronRight size={15} />
                           </button>
@@ -551,9 +579,9 @@ function ReaderModal({
                     <Ornament>❦</Ornament>
                     {bookState.error && !book ? (
                       <div className="rounded-xl border border-line bg-surface-2/60 p-6 text-center">
-                        <p className="font-serif text-[15px] text-ink-soft">Không thể tải đoạn Kinh Thánh lúc này.</p>
+                        <p className="font-serif text-[15px] text-ink-soft">{ui.readerLoadError}</p>
                         <button type="button" className="btn-soft mt-3" onClick={() => setRetryKey((k) => k + 1)}>
-                          Thử lại
+                          {ui.retry}
                         </button>
                       </div>
                     ) : !book || !chapterData || activeChapter === null || !bookMeta ? (
@@ -566,7 +594,7 @@ function ReaderModal({
                             <span className="text-gold-bright">{activeChapter}</span>
                           </h3>
                           <span className="shrink-0 text-[11px] font-medium tabular-nums text-ink-faint">
-                            {visibleVerses?.length ?? 0} câu
+                            {interpolate(ui.countVerses, { count: visibleVerses?.length ?? 0 })}
                           </span>
                         </div>
                         <p className="verse-text">
@@ -610,16 +638,18 @@ function ReaderModal({
                   <Ornament>✦ ❦ ✦</Ornament>
 
                   {/* related events */}
-                  <section aria-label="Sự kiện liên quan">
+                  <section aria-label={ui.readerRelatedAria}>
                     <div className="flex items-end justify-between gap-3">
                       <div>
-                        <div className="reader-kicker">{ev ? 'Cùng thời' : 'Sự kiện liên quan'}</div>
+                        <div className="reader-kicker">
+                          {ev ? ui.readerRelatedKickerEvent : ui.readerRelatedKickerChapter}
+                        </div>
                         <h3 className="mt-0.5 font-display text-[1.65rem] font-semibold leading-tight text-ink">
-                          {ev ? 'Những sự kiện chồng lấp' : 'Sự kiện trong phân đoạn này'}
+                          {ev ? ui.readerRelatedTitleEvent : ui.readerRelatedTitleChapter}
                         </h3>
                       </div>
                       <span className="shrink-0 pb-1 text-[11px] tabular-nums text-ink-faint">
-                        {related.length} sự kiện
+                        {interpolate(ui.countEvents, { count: related.length })}
                       </span>
                     </div>
                     {related.length > 0 ? (
@@ -637,9 +667,7 @@ function ReaderModal({
                       </div>
                     ) : (
                       <p className="mt-3 font-serif text-[14px] italic text-ink-faint">
-                        {ev
-                          ? 'Không có sự kiện nào khác trùng thời gian với sự kiện này trong niên biểu.'
-                          : 'Chưa có sự kiện nào trong niên biểu được gắn với phân đoạn này.'}
+                        {ev ? ui.readerRelatedEmptyEvent : ui.readerRelatedEmptyChapter}
                       </p>
                     )}
                   </section>
@@ -656,11 +684,11 @@ function ReaderModal({
                       >
                         <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
                           <ArrowLeft size={12} />
-                          Sự kiện trước
+                          {ui.readerPrevEventLabel}
                         </span>
                         <span className="related-title mt-1.5 block">{prevEv ? prevEv.title : '—'}</span>
                         <span className="mt-1 block text-[11px] text-ink-faint">
-                          {prevEv ? formatEventYear(prevEv) : ''}
+                          {prevEv ? formatEventYear(prevEv, ui) : ''}
                         </span>
                       </button>
                       <button
@@ -671,21 +699,25 @@ function ReaderModal({
                         style={nextEv ? eraStyle(nextEv.era) : undefined}
                       >
                         <span className="flex items-center justify-end gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
-                          Sự kiện kế tiếp
+                          {ui.readerNextEventLabel}
                           <ArrowRight size={12} />
                         </span>
                         <span className="related-title mt-1.5 block">{nextEv ? nextEv.title : '—'}</span>
                         <span className="mt-1 block text-[11px] text-ink-faint">
-                          {nextEv ? formatEventYear(nextEv) : ''}
+                          {nextEv ? formatEventYear(nextEv, ui) : ''}
                         </span>
                       </button>
                     </div>
                   )}
 
                   <p className="mt-7 text-center font-serif text-[11.5px] italic text-ink-faint">
-                    Bản Truyền thống (1926) · trọn bộ 66 sách · 1.189 chương · 31.102 câu
+                    {interpolate(ui.readerFooter, {
+                      books: meta.stats.books,
+                      chapters: formatNumber(meta.stats.chapters, meta.numberLocale),
+                      verses: formatNumber(meta.stats.verses, meta.numberLocale),
+                    })}
                     {ev && ev.endYear !== null && ev.year !== null && ev.endYear > ev.year
-                      ? ` · kết thúc ${formatYearNumber(ev.endYear)}`
+                      ? ` · ${interpolate(ui.readerEndsAt, { year: formatYearNumber(ev.endYear, ui) })}`
                       : ''}
                   </p>
                 </motion.div>

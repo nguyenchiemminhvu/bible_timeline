@@ -10,7 +10,8 @@ import {
   X,
   ZoomIn,
 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { interpolate, useUi } from '@/lib/i18n';
 import { BrandMark, Flourish } from './Ornaments';
 
 interface AboutDialogProps {
@@ -19,41 +20,20 @@ interface AboutDialogProps {
   onOpenSearch: () => void;
 }
 
-const TIPS = [
-  {
-    icon: MoveHorizontal,
-    title: 'Cuộn dọc & kéo ngang',
-    text: 'Dòng thời gian chảy từ trên xuống. Giữ chuột và kéo ngang (grab) để xem các nhánh sự kiện song song cùng thời kỳ.',
-  },
-  {
-    icon: ZoomIn,
-    title: 'Thu phóng',
-    text: 'Ctrl + cuộn chuột (hoặc pinch trên trackpad) để thay đổi mật độ; dùng nút − / + trên thanh công cụ.',
-  },
-  {
-    icon: MousePointerClick,
-    title: 'Mở cuộn sách',
-    text: 'Nhấn một thẻ sự kiện để mở “cuộn sách” đọc trọn các chương được nhắc đến, kèm các sự kiện chồng lấp cùng thời.',
-  },
-  {
-    icon: Layers,
-    title: 'Mở rộng nhóm',
-    text: 'Các thẻ xếp lớp “N sự kiện” gom những sự kiện cùng năm. Nhấn để trải chúng ra thành các nhánh ngang riêng biệt.',
-  },
-  {
-    icon: Search,
-    title: 'Tìm kiếm toàn văn',
-    text: 'Nhấn Ctrl / ⌘ + K (hoặc “/”) để tìm theo từ khóa, tên sách, nhân vật hay năm (vd: 586 TCN, 30 SCN) trong toàn bộ Kinh Thánh.',
-  },
-  {
-    icon: SunMoon,
-    title: 'Hai chất liệu',
-    text: 'Chuyển giữa “giấy da sáng” và “bản thảo tối” ở góc trên bên phải; lựa chọn được ghi nhớ cho lần sau.',
-  },
-];
-
 export default function AboutDialog({ open, onClose, onOpenSearch }: AboutDialogProps) {
+  const ui = useUi();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const tips = useMemo(
+    () => [
+      { icon: MoveHorizontal, title: ui.tip1Title, text: ui.tip1Text },
+      { icon: ZoomIn, title: ui.tip2Title, text: ui.tip2Text },
+      { icon: MousePointerClick, title: ui.tip3Title, text: ui.tip3Text },
+      { icon: Layers, title: ui.tip4Title, text: ui.tip4Text },
+      { icon: Search, title: ui.tip5Title, text: ui.tip5Text },
+      { icon: SunMoon, title: ui.tip6Title, text: ui.tip6Text },
+    ],
+    [ui],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -79,7 +59,7 @@ export default function AboutDialog({ open, onClose, onOpenSearch }: AboutDialog
           className="fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label="Giới thiệu Thánh Kinh Niên Biểu"
+          aria-label={interpolate(ui.aboutAria, { brand: ui.brandTitle })}
         >
           <motion.div
             className="reader-backdrop"
@@ -98,9 +78,9 @@ export default function AboutDialog({ open, onClose, onOpenSearch }: AboutDialog
               <div className="flex items-center gap-3">
                 <BrandMark size={40} className="shrink-0 text-ink" />
                 <div>
-                  <div className="reader-kicker">Giới thiệu & hướng dẫn</div>
+                  <div className="reader-kicker">{ui.aboutKicker}</div>
                   <h2 className="font-display text-[1.7rem] font-bold leading-tight text-ink">
-                    Thánh Kinh <span className="text-gold-bright">Niên Biểu</span>
+                    {ui.brandLead} <span className="text-gold-bright">{ui.brandAccent}</span>
                   </h2>
                 </div>
               </div>
@@ -109,7 +89,7 @@ export default function AboutDialog({ open, onClose, onOpenSearch }: AboutDialog
                 type="button"
                 className="icon-btn !h-8 !w-8 shrink-0"
                 onClick={onClose}
-                aria-label="Đóng phần giới thiệu"
+                aria-label={ui.aboutCloseAria}
               >
                 <X size={15} />
               </button>
@@ -120,12 +100,12 @@ export default function AboutDialog({ open, onClose, onOpenSearch }: AboutDialog
                 <Flourish width={170} />
               </div>
               <p className="mx-auto mt-3 max-w-xl text-center font-serif text-[15px] italic leading-relaxed text-ink-soft">
-                Dòng thời gian đưa bạn đi từ Sáng-thế Ký đến Khải-huyền.
+                {ui.aboutIntro}
               </p>
 
-              <h3 className="mt-6 font-display text-[1.3rem] font-semibold text-ink">Cách khám phá</h3>
+              <h3 className="mt-6 font-display text-[1.3rem] font-semibold text-ink">{ui.aboutTipsTitle}</h3>
               <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
-                {TIPS.map((tip) => (
+                {tips.map((tip) => (
                   <div
                     key={tip.title}
                     className="flex gap-3 rounded-xl border border-line-soft bg-surface-2/40 p-3"
@@ -145,7 +125,7 @@ export default function AboutDialog({ open, onClose, onOpenSearch }: AboutDialog
 
               <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-line pt-4 sm:flex-row">
                 <p className="font-serif text-[12px] italic text-ink-faint">
-                  “Lời Ngài là ngọn đèn cho chân tôi, ánh sáng cho đường lối tôi.” — Thi-thiên 119:105
+                  {ui.aboutQuote}
                 </p>
                 <button
                   type="button"
@@ -156,7 +136,7 @@ export default function AboutDialog({ open, onClose, onOpenSearch }: AboutDialog
                   }}
                 >
                   <Search size={14} />
-                  Tìm kiếm Kinh Thánh
+                  {ui.searchScripture}
                 </button>
               </div>
             </div>
