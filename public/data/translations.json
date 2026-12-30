@@ -22,6 +22,25 @@
       }
     },
     {
+      "id": "korea_revised_version",
+      "language": "ko",
+      "languageName": "한국어",
+      "translationName": "개역한글",
+      "shortName": "KorRV",
+      "numberLocale": "ko-KR",
+      "timeline": "/data/korea_revised_version/timeline.json",
+      "booksBase": "/data/korea_revised_version/books/",
+      "stats": {
+        "books": 66,
+        "chapters": 1189,
+        "verses": 31084,
+        "events": 584,
+        "eras": 9,
+        "oldTestamentBooks": 39,
+        "newTestamentBooks": 27
+      }
+    },
+    {
       "id": "modern_king_james_version",
       "language": "en",
       "languageName": "English",

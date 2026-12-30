@@ -141,21 +141,21 @@ export interface YearQuery {
   explicit: boolean;
 }
 
-/** Parse queries like "586", "586 TCN", "năm 30 SCN", "586 BC", "year 30 AD". */
+/** Parse queries like "586", "586 TCN", "năm 30 SCN", "586 BC", "year 30 AD", "기원전 586년", "서기 30년". */
 export function parseYearQuery(q: string): YearQuery | null {
   const t = fold(q).replace(/\s+/g, ' ').trim();
   if (!t) return null;
   const m = t.match(
-    /^(?:nam\s+|year\s+)?(\d{1,4})\s*(tcn|bc|bce|scn|ad|ce|sau cong nguyen|truoc cong nguyen|before christ|anno domini)?$/,
+    /^(?:(기원전|주전|서기|주후)\s*)?(?:nam\s+|year\s+)?(\d{1,4})(?:\s*년)?\s*(tcn|bc|bce|scn|ad|ce|sau cong nguyen|truoc cong nguyen|before christ|anno domini|기원전|주전|서기|주후)?$/,
   );
   if (!m) return null;
-  const abs = Number(m[1]);
+  const abs = Number(m[2]);
   if (!Number.isFinite(abs)) return null;
-  const unit = m[2];
-  if (unit === 'tcn' || unit === 'bc' || unit === 'bce' || unit === 'truoc cong nguyen' || unit === 'before christ') {
+  const unit = m[3] || m[1] || '';
+  if (unit === 'tcn' || unit === 'bc' || unit === 'bce' || unit === 'truoc cong nguyen' || unit === 'before christ' || unit === '기원전' || unit === '주전') {
     return { abs, sign: 'BC', explicit: true };
   }
-  if (unit === 'scn' || unit === 'ad' || unit === 'ce' || unit === 'sau cong nguyen' || unit === 'anno domini') {
+  if (unit === 'scn' || unit === 'ad' || unit === 'ce' || unit === 'sau cong nguyen' || unit === 'anno domini' || unit === '서기' || unit === '주후') {
     return { abs, sign: 'AD', explicit: true };
   }
   return { abs, sign: 'ANY', explicit: false };

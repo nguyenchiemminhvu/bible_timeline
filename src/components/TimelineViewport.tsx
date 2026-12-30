@@ -60,8 +60,8 @@ interface TimelineViewportProps {
 }
 
 function statusLabel(primary: string, secondary: string, ui: ReturnType<typeof useUi>): string {
-  if (secondary === ui.bc) return `${primary} ${ui.bc}`;
-  if (secondary === ui.ad) return `${primary} ${ui.ad}`;
+  if (secondary === ui.bc) return interpolate(ui.yearBC, { year: primary });
+  if (secondary === ui.ad) return interpolate(ui.yearAD, { year: primary });
   return ui.beforeTime;
 }
 

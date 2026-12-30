@@ -51,6 +51,10 @@
   --era-church: #2f666b;
 
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.34'/%3E%3C/svg%3E");
+
+  /* Korean glyph fallbacks (system fonts when available; Latin/Vietnamese fonts above win for their scripts) */
+  --font-korean-serif: "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", "바탕", "Malgun Gothic";
+  --font-korean-sans: "Noto Sans KR", "Noto Sans CJK KR", "Nanum Gothic", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕";
 }
 
 [data-theme="dark"] {
@@ -121,9 +125,9 @@
   --color-wine: var(--wine);
   --color-wine-bright: var(--wine-bright);
   --color-wine-soft: var(--wine-soft);
-  --font-display: var(--font-cormorant), "Cormorant Garamond", "EB Garamond", Georgia, "Times New Roman", serif;
-  --font-serif: var(--font-source-serif), "Source Serif 4", "Crimson Pro", Lora, Georgia, serif;
-  --font-ui: var(--font-be-vietnam), "Be Vietnam Pro", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), "Cormorant Garamond", "EB Garamond", var(--font-korean-serif), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-source-serif), "Source Serif 4", "Crimson Pro", Lora, var(--font-korean-serif), Georgia, serif;
+  --font-ui: var(--font-be-vietnam), "Be Vietnam Pro", var(--font-korean-sans), Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -138,7 +142,7 @@
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: var(--font-be-vietnam), "Be Vietnam Pro", Inter, ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-be-vietnam), "Be Vietnam Pro", var(--font-korean-sans), Inter, ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow: hidden;
@@ -282,13 +286,13 @@
   filter: drop-shadow(0 2px 4px rgba(120, 80, 20, 0.25));
 }
 .wordmark {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1;
 }
 .brand-sub {
-  font-family: var(--font-be-vietnam), "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-be-vietnam), "Be Vietnam Pro", var(--font-korean-sans), "Segoe UI", system-ui, sans-serif;
   font-size: 10.5px;
   line-height: 1.5;
   letter-spacing: 0.14em;
@@ -327,7 +331,7 @@
   border: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--ink-soft);
-  font-family: var(--font-be-vietnam), sans-serif;
+  font-family: var(--font-be-vietnam), var(--font-korean-sans), sans-serif;
   font-size: 10px;
   font-weight: 600;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 0 var(--line);
@@ -481,7 +485,7 @@
   will-change: top;
 }
 .tick-primary {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 700;
   font-size: 18px;
   letter-spacing: 0.01em;
@@ -589,7 +593,7 @@
   }
 }
 .card-title {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 600;
   font-size: 18px;
   line-height: 1.2;
@@ -658,7 +662,7 @@
     14px 14px 0 -3px var(--line-strong), var(--shadow-card-hover);
 }
 .stack-count {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 700;
   font-size: 30px;
   line-height: 1;
@@ -814,7 +818,7 @@
   padding-right: 28px;
 }
 .era-watermark {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 700;
   font-style: italic;
   font-size: 76px;
@@ -837,7 +841,7 @@
   color: var(--gold-bright);
 }
 .era-name {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 700;
   font-size: clamp(1.55rem, 2.5vw, 2.15rem);
   line-height: 1.05;
@@ -846,7 +850,7 @@
   text-wrap: balance;
 }
 .era-sub {
-  font-family: var(--font-source-serif), Georgia, serif;
+  font-family: var(--font-source-serif), var(--font-korean-serif), Georgia, serif;
   font-style: italic;
   font-size: clamp(12px, 1.05vw, 14px);
   color: var(--ink-soft);
@@ -896,7 +900,7 @@
   background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
 }
 .interlude-title {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-style: italic;
   font-weight: 600;
   font-size: 1.55rem;
@@ -904,7 +908,7 @@
   line-height: 1.1;
 }
 .interlude-sub {
-  font-family: var(--font-source-serif), Georgia, serif;
+  font-family: var(--font-source-serif), var(--font-korean-serif), Georgia, serif;
   font-style: italic;
   font-size: 12.5px;
   color: var(--ink-soft);
@@ -1036,7 +1040,7 @@
   color: var(--gold-bright);
 }
 .reader-title {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 700;
   font-size: clamp(1.85rem, 4vw, 2.65rem);
   line-height: 1.08;
@@ -1083,7 +1087,7 @@
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface) 72%, transparent);
   color: var(--ink-soft);
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 700;
   font-size: 16px;
   transition: all 0.2s;
@@ -1108,13 +1112,13 @@
   border: 1px solid var(--line-strong);
   background: color-mix(in srgb, var(--surface) 80%, transparent);
   color: var(--ink);
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-size: 17px;
   font-weight: 600;
   cursor: pointer;
 }
 .verse-text {
-  font-family: var(--font-source-serif), "Source Serif 4", Georgia, serif;
+  font-family: var(--font-source-serif), "Source Serif 4", var(--font-korean-serif), Georgia, serif;
   font-size: 1.12rem;
   line-height: 1.92;
   color: var(--ink);
@@ -1131,7 +1135,7 @@
   }
 }
 .verse-num {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 700;
   font-size: 0.72em;
   line-height: 0;
@@ -1159,7 +1163,7 @@
   transition: background-color 3.5s ease 1.2s, box-shadow 3.5s ease 1.2s;
 }
 .dropcap::first-letter {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 700;
   font-size: 3.55em;
   line-height: 0.78;
@@ -1174,7 +1178,7 @@
 }
 .dropcap-float {
   float: left;
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 700;
   font-size: 3.75em;
   line-height: 0.78;
@@ -1223,7 +1227,7 @@
   background: var(--gold-soft);
 }
 .related-title {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 600;
   font-size: 16px;
   line-height: 1.2;
@@ -1325,7 +1329,7 @@
   background: var(--gold-soft);
 }
 .palette-item-title {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-korean-serif), Georgia, serif;
   font-weight: 600;
   font-size: 17px;
   line-height: 1.22;
@@ -1337,7 +1341,7 @@
   line-height: 1.4;
 }
 .palette-verse-text {
-  font-family: var(--font-source-serif), Georgia, serif;
+  font-family: var(--font-source-serif), var(--font-korean-serif), Georgia, serif;
   font-size: 14px;
   line-height: 1.55;
   color: var(--ink-soft);

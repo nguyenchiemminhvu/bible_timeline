@@ -239,31 +239,66 @@ for (const dir of translationDirs) {
   const bookStats = [];
   let totalChapters = 0;
   let totalVerses = 0;
+  let omittedVerses = 0;
+  const omittedByChapter = new Map();
+  const omittedRefs = [];
 
   for (let i = 0; i < bible.books.length; i++) {
     const src = bible.books[i];
-    const [name, short] = config.books[i];
-    if (src.name !== name) {
-      throw new Error(`Translation ${dir}: book ${i + 1} name mismatch: JSON="${src.name}" config="${name}"`);
+    // Book entries are either `[name, short]` (source name == display name) or
+    // `[sourceName, displayName, shortName]` when the source uses a different
+    // language for book names (e.g. Korean KorRV sourced with English names).
+    const entry = config.books[i];
+    if (!Array.isArray(entry) || (entry.length !== 2 && entry.length !== 3)) {
+      throw new Error(`Translation ${dir}: book ${i + 1} must be [name, short] or [sourceName, name, short]`);
+    }
+    const [sourceName, name, short] =
+      entry.length === 3 ? [entry[0], entry[1], entry[2]] : [entry[0], entry[0], entry[1]];
+    if (typeof sourceName !== 'string' || !sourceName.trim() || typeof name !== 'string' || !name.trim()) {
+      throw new Error(`Translation ${dir}: empty book name for book ${i + 1}`);
     }
     if (typeof short !== 'string' || !short.trim()) throw new Error(`Translation ${dir}: empty short name for book ${i + 1}`);
+    if (src.name !== sourceName) {
+      throw new Error(`Translation ${dir}: book ${i + 1} name mismatch: JSON="${src.name}" config="${sourceName}"`);
+    }
+    if (!Array.isArray(src.chapters) || !src.chapters.length) {
+      throw new Error(`Translation ${dir}: ${name} has no chapters`);
+    }
     const testament = i < 39 ? 'OT' : 'NT';
-    const chapters = src.chapters.map((ch) => {
+    const chapters = [];
+    src.chapters.forEach((ch, chIdx) => {
+      if (ch.chapter !== chIdx + 1) throw new Error(`Chapter numbering gap in ${dir} ${name}`);
       if (!Array.isArray(ch.verses) || !ch.verses.length) throw new Error(`Empty chapter in ${dir} ${name} ${ch.chapter}`);
-      return {
-        c: ch.chapter,
-        v: ch.verses.map((v) => {
-          if (typeof v.text !== 'string' || typeof v.verse !== 'number') {
-            throw new Error(`Bad verse in ${dir} ${name} ${ch.chapter}`);
-          }
-          const text = normalizeVerseText(v.text, `${dir} ${name} ${ch.chapter}:${v.verse}`);
-          hash.update(`${i}|${ch.chapter}|${v.verse}|${text}\n`);
-          return [v.verse, text];
-        }),
-      };
-    });
-    chapters.forEach((c, idx) => {
-      if (c.c !== idx + 1) throw new Error(`Chapter numbering gap in ${dir} ${name}`);
+      const verses = [];
+      const omittedHere = [];
+      let lastVerse = 0;
+      for (const v of ch.verses) {
+        if (typeof v.text !== 'string' || !Number.isInteger(v.verse) || v.verse < 1) {
+          throw new Error(`Bad verse in ${dir} ${name} ${ch.chapter}`);
+        }
+        if (v.verse <= lastVerse) {
+          throw new Error(`Verse numbering must increase in ${dir} ${name} ${ch.chapter} (${v.verse} after ${lastVerse})`);
+        }
+        lastVerse = v.verse;
+        // Some source editions keep verse numbers for omitted verses with an
+        // empty text (e.g. Korean KorRV skips several KJV/VI verses and merges
+        // the text into the adjacent verse). Treat those entries as omitted so
+        // they never render as blank verses or pollute search/stats. Their verse
+        // numbers remain recorded to validate range alignment against the
+        // canonical translation.
+        if (!v.text.trim()) {
+          omittedVerses++;
+          omittedHere.push(v.verse);
+          omittedRefs.push({ b: i + 1, c: ch.chapter, v: v.verse });
+          continue;
+        }
+        const text = normalizeVerseText(v.text, `${dir} ${name} ${ch.chapter}:${v.verse}`);
+        hash.update(`${i}|${ch.chapter}|${v.verse}|${text}\n`);
+        verses.push([v.verse, text]);
+      }
+      if (omittedHere.length) omittedByChapter.set(`${i + 1}:${ch.chapter}`, omittedHere);
+      if (!verses.length) throw new Error(`Chapter ${name} ${ch.chapter} has no verse text in ${dir}`);
+      chapters.push({ c: ch.chapter, v: verses });
     });
     const chCount = chapters.length;
     const vCount = chapters.reduce((s, c) => s + c.v.length, 0);
@@ -272,8 +307,8 @@ for (const dir of translationDirs) {
     totalChapters += chCount;
     totalVerses += vCount;
   }
-  if (totalChapters !== 1189 || totalVerses !== 31102) {
-    throw new Error(`Translation ${dir}: unexpected totals chapters=${totalChapters} verses=${totalVerses}`);
+  if (totalChapters !== 1189) {
+    throw new Error(`Translation ${dir}: expected 1189 chapters, got ${totalChapters}`);
   }
 
   translations.push({
@@ -285,24 +320,63 @@ for (const dir of translationDirs) {
     signature: signatureOf(normalized),
     totalChapters,
     totalVerses,
+    omittedVerses,
+    omittedByChapter,
+    omittedRefs,
+    verseCountDiffs: [],
     textHash: hash.digest('hex'),
   });
 }
 
-// Structural parity: every translation must share identical chapter/verse counts.
-const canonical = translations[0];
-for (const tr of translations.slice(1)) {
-  if (JSON.stringify(tr.signature) !== JSON.stringify(canonical.signature)) {
-    throw new Error(`Translation ${tr.config.id}: chapter/verse counts differ from ${canonical.config.id}`);
-  }
-}
+// Structural parity: every translation must have the same 66 books and the
+// same chapter counts. Verse counts may legitimately differ between Bible
+// versions (e.g. 3 John has 15 verses in Korean KorRV vs 14 in VI/EN); those
+// differences are allowed as long as they are not in chapters split into
+// verse ranges by the shared timeline (validated after the skeleton is built).
+const defaults = translations.filter((tr) => tr.config.default === true);
+if (defaults.length !== 1) throw new Error(`Expected exactly one translation with "default": true, got ${defaults.length}`);
+const canonical = defaults[0];
 const bookChapterCounts = canonical.signature.map((chs) => chs.length);
 const verseCounts = canonical.signature;
-console.log(`Sources OK: ${translations.length} translations with identical verse structure (66 books, 1189 chapters, 31102 verses)`);
+for (const tr of translations) {
+  if (tr === canonical) continue;
+  if (tr.signature.length !== canonical.signature.length) {
+    throw new Error(`Translation ${tr.config.id}: book count differs from ${canonical.config.id}`);
+  }
+  for (let b = 0; b < canonical.signature.length; b++) {
+    const expectedChapters = canonical.signature[b].length;
+    const actualChapters = tr.signature[b].length;
+    if (actualChapters !== expectedChapters) {
+      throw new Error(
+        `Translation ${tr.config.id}: chapter count differs from ${canonical.config.id} at book ${b + 1} (${actualChapters} vs ${expectedChapters})`,
+      );
+    }
+    for (let c = 0; c < expectedChapters; c++) {
+      const expected = canonical.signature[b][c];
+      const actual = tr.signature[b][c];
+      if (actual !== expected) {
+        tr.verseCountDiffs.push({ b: b + 1, c: c + 1, canonical: expected, actual });
+      }
+    }
+  }
+}
+console.log(`Sources OK: ${translations.length} translations share 66 books and ${canonical.totalChapters} chapters`);
+for (const tr of translations) {
+  const notes = [];
+  if (tr.omittedVerses) notes.push(`${tr.omittedVerses} empty source verse entries omitted`);
+  if (tr.verseCountDiffs.length) {
+    notes.push(
+      `verse counts differ from ${canonical.config.id}: ${tr.verseCountDiffs
+        .map((d) => `${d.b}:${d.c} ${d.actual} vs ${d.canonical}`)
+        .join(', ')}`,
+    );
+  }
+  if (notes.length) console.log(`  [${tr.config.id}] ${notes.join('; ')}`);
+}
 
 // UI dictionaries must share the same key set (so no string is left behind).
 const canonicalUiKeys = Object.keys(canonical.config.ui).sort();
-for (const tr of translations.slice(1)) {
+for (const tr of translations) {
   const keys = Object.keys(tr.config.ui).sort();
   if (JSON.stringify(keys) !== JSON.stringify(canonicalUiKeys)) {
     const missing = canonicalUiKeys.filter((k) => !keys.includes(k));
@@ -480,6 +554,32 @@ for (const ev of canonicalEvents) {
   }
 }
 
+// A chapter that the shared timeline splits into verse ranges must keep the
+// same verse numbering across translations, because the reader filters verses
+// by those ranges. Omitted (empty) source entries may leave gaps but all other
+// verse numbers must match the canonical translation exactly.
+const rangedChapters = new Set();
+for (const ev of canonicalEvents) {
+  for (const ref of ev.refs) {
+    if (!ref.ranges) continue;
+    for (const range of ref.ranges) rangedChapters.add(`${ref.b}:${range.c}`);
+  }
+}
+for (const tr of translations) {
+  for (const key of rangedChapters) {
+    const [b, c] = key.split(':').map(Number);
+    const canonicalNums = canonical.normalized[b - 1].chapters[c - 1].v.map((v) => v[0]);
+    const actualNums = tr.normalized[b - 1].chapters[c - 1].v.map((v) => v[0]);
+    const omitted = new Set(tr.omittedByChapter.get(key) ?? []);
+    const allowedNums = canonicalNums.filter((n) => !omitted.has(n));
+    if (JSON.stringify(actualNums) !== JSON.stringify(allowedNums)) {
+      throw new Error(
+        `Translation ${tr.config.id}: verse numbering differs from ${canonical.config.id} in chapter ${key}, which is split into verse ranges by the shared timeline (expected [${allowedNums.join(',')}], got [${actualNums.join(',')}])`,
+      );
+    }
+  }
+}
+
 // Sort: prologue first, then year, then order
 canonicalEvents.sort((a, b) => {
   if (a.prologue !== b.prologue) return a.prologue ? -1 : 1;
@@ -538,7 +638,9 @@ for (const ev of skeleton) for (const r of ev.refs) for (const c of r.chs) cover
 const missing = [];
 for (let b = 0; b < 66; b++) {
   for (let c = 1; c <= bookChapterCounts[b]; c++) {
-    if (!coverage[b].has(c)) missing.push(`${canonical.config.books[b][0]} ${c}`);
+    const bookEntry = canonical.config.books[b];
+    const bookName = bookEntry.length === 3 ? bookEntry[1] : bookEntry[0];
+    if (!coverage[b].has(c)) missing.push(`${bookName} ${c}`);
   }
 }
 if (missing.length) {
@@ -688,9 +790,7 @@ for (const tr of translations) {
   );
 }
 
-const defaults = translations.filter((tr) => tr.config.default === true);
-if (defaults.length !== 1) throw new Error(`Expected exactly one translation with "default": true, got ${defaults.length}`);
-const defaultId = defaults[0].config.id;
+const defaultId = canonical.config.id;
 catalogEntries.sort((a, b) => (a.id === defaultId ? -1 : b.id === defaultId ? 1 : a.id.localeCompare(b.id)));
 const catalog = { default: defaultId, structureHash, translations: catalogEntries };
 fs.writeFileSync(path.join(PUBLIC_DATA, 'translations.json'), JSON.stringify(catalog, null, 2) + '\n', 'utf8');
